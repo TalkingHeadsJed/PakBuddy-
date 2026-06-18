@@ -1246,6 +1246,15 @@ const CrewPricing = () => {
                     currency: "USD",
                 });
             }
+            // Meta Pixel Lead event — fire once per successful submission.
+            if (
+                typeof window !== "undefined" &&
+                typeof window.fbq === "function"
+            ) {
+                window.fbq("track", "Lead", {
+                    content_name: "Pak Buddy Fleet Inquiry",
+                });
+            }
             toast.success(
                 "Thanks — a real human will reply within one business day."
             );
