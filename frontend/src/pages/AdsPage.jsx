@@ -12,6 +12,9 @@ import {
     Send,
     Play,
     X,
+    DollarSign,
+    Zap,
+    Shield,
 } from "lucide-react";
 import {
     Accordion,
@@ -37,6 +40,8 @@ const CONTRACTOR_WALKING = "/images/contractor-walking.png";
 const CONTRACTOR_KNEELING = "/images/contractor-kneeling.png";
 const ANGELICA_HOLDING = "/images/angelica-holding.jpg";
 const ANGELICA_COMPARISON_HERO = "/images/angelica-comparison-hero.png";
+const BAG_ON_FLOOR = "/images/bag-on-floor.jpg";
+const BAG_TOP_VIEW = "/images/bag-top-view.jpg";
 
 /* Hero "Play Video" target — same Vimeo as the main /  homepage hero */
 const HERO_VIMEO_ID = "1187115103";
@@ -565,29 +570,47 @@ const HowItWorks = () => (
     </section>
 );
 
-/* ---------- 3. WHY — 3 benefits ---------- */
+/* ---------- 3. WHY — 3 benefits (rich cards w/ images) ---------- */
 const WhySwitch = () => {
     const benefits = [
         {
-            n: "01",
-            title: "Save Money.",
-            body: "Stop the bag tax. Crews burn ~$1,000/year on disposables for every backpack vacuum they run. One Pak Buddy replaces years of them.",
-            stat: "$1,000+",
-            unit: "per vac · per year",
+            icon: <DollarSign className="w-7 h-7" />,
+            num: "01",
+            tag: "Pak Buddy Saves Money",
+            headline: "Stop paying for disposable bags",
+            points: [
+                "$10–$20 per bag adds up fast",
+                "Eliminate ongoing bag costs",
+                "Reduce filter replacements",
+                "Lower long-term equipment expenses",
+            ],
+            image: BAG_ON_FLOOR,
         },
         {
-            n: "02",
-            title: "Improve Suction.",
-            body: "The patented 2-chamber design captures dust before it cakes onto your filter. Airflow stays open. Suction stays strong all day.",
-            stat: "Full",
-            unit: "suction · every load",
+            icon: <Zap className="w-7 h-7" />,
+            num: "02",
+            tag: "Pak Buddy Works Faster",
+            headline: "Keep your crews moving",
+            points: [
+                "No loss of suction mid-job",
+                "Consistent performance start to finish",
+                "Less time dealing with clogged bags",
+                "Jobs get done faster",
+            ],
+            image: CONTRACTOR_WALKING,
         },
         {
-            n: "03",
-            title: "Increase Motor Life.",
-            body: "Clogged bags cook your motor. Pak Buddy keeps the airflow path clean — your motor stays cool and stays alive longer.",
-            stat: "Cooler",
-            unit: "running · longer life",
+            icon: <Shield className="w-7 h-7" />,
+            num: "03",
+            tag: "Pak Buddy Protects Equipment",
+            headline: "Reduce strain. Extend lifespan.",
+            points: [
+                "Maintains airflow to reduce motor strain",
+                "Prevents overheating from restriction",
+                "Helps extend the life of your vacuum",
+                "Protects your investment",
+            ],
+            image: BAG_TOP_VIEW,
         },
     ];
     return (
@@ -690,30 +713,43 @@ const WhySwitch = () => {
                     {benefits.map((b, i) => (
                         <Reveal key={i} delay={i * 120}>
                             <div
-                                className="h-full bg-[var(--pb-ink-2)] p-7 lg:p-10 hover:bg-[var(--pb-ink-3)] transition-colors"
+                                className="group relative h-full bg-[var(--pb-ink-2)] p-6 lg:p-8 hover:bg-[var(--pb-ink-3)] transition-colors flex flex-col"
                                 data-testid={`why-card-${i}`}
                             >
-                                <div className="flex items-start justify-between mb-6">
-                                    <span className="font-mono text-xs text-[var(--pb-blue-bright)] tracking-widest">
-                                        {b.n}
-                                    </span>
+                                <div className="flex items-start justify-between mb-5">
+                                    <div className="text-[var(--pb-blue-bright)] p-2.5 border border-[var(--pb-blue-bright)]/30 bg-[var(--pb-blue-bright)]/10">
+                                        {b.icon}
+                                    </div>
                                     <span className="font-display text-5xl text-white/10 leading-none">
-                                        {b.n}
+                                        {b.num}
                                     </span>
                                 </div>
-                                <h3 className="font-display text-3xl lg:text-4xl text-white leading-tight">
-                                    {b.title}
+                                <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-blue-bright)] mb-3">
+                                    — {b.tag}
+                                </div>
+                                <h3 className="font-display text-2xl lg:text-3xl text-white leading-tight">
+                                    {b.headline}
                                 </h3>
-                                <p className="mt-4 text-[var(--pb-cream)] leading-relaxed">
-                                    {b.body}
-                                </p>
-                                <div className="mt-8 pt-6 border-t border-white/10">
-                                    <div className="font-display text-4xl lg:text-5xl text-[var(--pb-blue-bright)] leading-none">
-                                        {b.stat}
-                                    </div>
-                                    <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
-                                        {b.unit}
-                                    </div>
+                                <ul className="mt-5 space-y-2.5">
+                                    {b.points.map((p, j) => (
+                                        <li
+                                            key={j}
+                                            className="flex items-start gap-3 text-[var(--pb-cream)]"
+                                        >
+                                            <span className="mt-2 w-1.5 h-1.5 bg-[var(--pb-blue-bright)] shrink-0" />
+                                            <span className="text-[15px] leading-relaxed">
+                                                {p}
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                <div className="mt-6 aspect-[4/3] overflow-hidden border border-white/10 bg-white">
+                                    <img
+                                        src={b.image}
+                                        alt={`${b.tag} — Pak Buddy reusable backpack vacuum bag`}
+                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                                        loading="lazy"
+                                    />
                                 </div>
                             </div>
                         </Reveal>
