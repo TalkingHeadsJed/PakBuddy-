@@ -460,31 +460,30 @@ const HowItWorks = () => (
                 <div className="text-center mb-8 lg:mb-10">
                     <span className="eyebrow inline-flex">How it works</span>
                     <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl text-white max-w-4xl mx-auto leading-[0.95]">
-                        The patented{" "}
+                        The{" "}
                         <span className="font-display-italic text-[var(--pb-blue-bright)]">
-                            2-chamber
+                            Science
                         </span>{" "}
-                        airflow.
+                        of Increased Suction.
                     </h2>
-                    {/* Suction-power strapline */}
-                    <div
-                        className="mt-5 inline-flex items-center gap-3 lg:gap-4 max-w-full"
-                        data-testid="how-suction-strapline"
-                    >
-                        <span className="hidden sm:block h-px w-10 bg-[var(--pb-blue-bright)]" />
-                        <span className="font-block tracking-[0.05em] uppercase text-[var(--pb-blue-bright)] text-lg sm:text-xl lg:text-2xl">
-                            Increases{" "}
-                            <span className="font-display-italic normal-case text-white tracking-normal">
-                                suction power.
-                            </span>
-                        </span>
-                        <span className="hidden sm:block h-px w-10 bg-[var(--pb-blue-bright)]" />
-                    </div>
                 </div>
             </Reveal>
 
             <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
                 <Reveal delay={150} className="lg:col-span-6 order-2 lg:order-1">
+                    {/* Left-side strapline above paragraph */}
+                    <div
+                        className="flex items-center gap-3 mb-5"
+                        data-testid="how-twochamber-strapline"
+                    >
+                        <span className="h-px w-8 bg-[var(--pb-blue-bright)]" />
+                        <span className="font-block tracking-[0.06em] uppercase text-[var(--pb-blue-bright)] text-sm sm:text-base">
+                            The patented{" "}
+                            <span className="font-display-italic normal-case text-white tracking-normal">
+                                2-chamber design.
+                            </span>
+                        </span>
+                    </div>
                     <p className="text-lg lg:text-xl text-[var(--pb-cream)] leading-relaxed">
                         Air pulls debris into the{" "}
                         <strong className="text-white">outer chamber</strong>,
