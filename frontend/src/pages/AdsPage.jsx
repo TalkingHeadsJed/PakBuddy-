@@ -452,15 +452,29 @@ const HowItWorks = () => (
         <div className="absolute inset-0 blueprint-grid opacity-25 pointer-events-none" />
         <div className="max-w-[1440px] mx-auto px-5 lg:px-10 relative">
             <Reveal>
-                <div className="text-center mb-12">
+                <div className="text-center mb-8 lg:mb-10">
                     <span className="eyebrow inline-flex">How it works</span>
-                    <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white max-w-4xl mx-auto leading-[0.95]">
+                    <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl text-white max-w-4xl mx-auto leading-[0.95]">
                         The patented{" "}
                         <span className="font-display-italic text-[var(--pb-blue-bright)]">
                             2-chamber
                         </span>{" "}
                         airflow.
                     </h2>
+                    {/* Suction-power strapline */}
+                    <div
+                        className="mt-5 inline-flex items-center gap-3 lg:gap-4 max-w-full"
+                        data-testid="how-suction-strapline"
+                    >
+                        <span className="hidden sm:block h-px w-10 bg-[var(--pb-blue-bright)]" />
+                        <span className="font-block tracking-[0.05em] uppercase text-[var(--pb-blue-bright)] text-lg sm:text-xl lg:text-2xl">
+                            Increases{" "}
+                            <span className="font-display-italic normal-case text-white tracking-normal">
+                                suction power.
+                            </span>
+                        </span>
+                        <span className="hidden sm:block h-px w-10 bg-[var(--pb-blue-bright)]" />
+                    </div>
                 </div>
             </Reveal>
 
@@ -470,12 +484,20 @@ const HowItWorks = () => (
                         Air pulls debris into the{" "}
                         <strong className="text-white">outer chamber</strong>,
                         where heavier dust and fines drop out before they ever
-                        touch your filter. Only clean air continues through to
-                        the motor. That&apos;s why your suction stays strong and
-                        your motor runs cool.
+                        touch your filter. The path stays open, so suction
+                        actually{" "}
+                        <strong className="text-[var(--pb-blue-bright)]">
+                            gets stronger
+                        </strong>{" "}
+                        as the load builds — the opposite of a clogged
+                        disposable.
                     </p>
-                    <ul className="mt-8 space-y-3">
+                    <ul className="mt-6 space-y-2.5">
                         {[
+                            {
+                                bold: "Stronger suction",
+                                rest: " — airflow path stays open as debris settles in the outer chamber",
+                            },
                             {
                                 bold: "Outer chamber",
                                 rest: " traps heavy debris and fines",
@@ -495,7 +517,7 @@ const HowItWorks = () => (
                         ].map((p, i) => (
                             <li
                                 key={i}
-                                className="flex items-start gap-3 p-4 border-l-2 border-[var(--pb-blue-bright)] bg-white/[0.02]"
+                                className="flex items-start gap-3 p-3.5 border-l-2 border-[var(--pb-blue-bright)] bg-white/[0.02]"
                             >
                                 <CheckCircle2 className="w-5 h-5 text-[var(--pb-blue-bright)] shrink-0 mt-0.5" />
                                 <span className="text-white">
