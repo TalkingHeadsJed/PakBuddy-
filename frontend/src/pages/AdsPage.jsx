@@ -446,7 +446,7 @@ const Hero = () => {
 const HowItWorks = () => (
     <section
         id="how"
-        className="relative py-12 lg:py-20 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+        className="relative py-10 lg:py-14 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
         data-testid="ads-how"
     >
         <div className="absolute inset-0 blueprint-grid opacity-25 pointer-events-none" />
@@ -570,12 +570,12 @@ const WhySwitch = () => {
     ];
     return (
         <section
-            className="relative py-12 lg:py-20 bg-[var(--pb-ink)] overflow-hidden"
+            className="relative py-10 lg:py-14 bg-[var(--pb-ink)] overflow-hidden"
             data-testid="ads-why"
         >
             <div className="max-w-[1440px] mx-auto px-5 lg:px-10">
                 {/* Editorial row: image left, heading right */}
-                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-14 lg:mb-20">
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-8 lg:mb-10">
                     <Reveal className="lg:col-span-5">
                         <div className="relative">
                             {/* Decorative offset frame */}
@@ -699,7 +699,7 @@ const WhySwitch = () => {
                 </div>
 
                 <Reveal delay={400}>
-                    <div className="mt-12 flex flex-col items-center gap-3">
+                    <div className="mt-8 flex flex-col items-center gap-2">
                         <CTAPrimary testId="why-cta">Order Pak Buddy</CTAPrimary>
                         <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
                             Free shipping · Patented 2-chamber design · Works without a filter
@@ -730,22 +730,31 @@ const BagTaxCalculator = () => {
     return (
         <section
             id="savings"
-            className="relative py-12 lg:py-20 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+            className="relative py-10 lg:py-14 bg-[var(--pb-cream)] overflow-hidden border-y border-[var(--pb-ink)]/10"
             data-testid="ads-savings"
         >
-            <div className="absolute inset-0 blueprint-grid opacity-20 pointer-events-none" />
+            <div
+                className="absolute inset-0 opacity-[0.18] pointer-events-none"
+                style={{
+                    backgroundImage:
+                        "linear-gradient(var(--pb-blue-bright) 1px, transparent 1px), linear-gradient(90deg, var(--pb-blue-bright) 1px, transparent 1px)",
+                    backgroundSize: "40px 40px",
+                }}
+            />
             <div className="max-w-[1200px] mx-auto px-5 lg:px-10 relative">
                 <Reveal>
-                    <div className="text-center mb-12">
-                        <span className="eyebrow inline-flex">The bag tax</span>
-                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95] max-w-4xl mx-auto">
+                    <div className="text-center mb-8 lg:mb-10">
+                        <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] uppercase text-[var(--pb-blue-bright)] bg-[var(--pb-ink)] px-3 py-1.5">
+                            ◢ The bag tax
+                        </span>
+                        <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl text-[var(--pb-ink)] leading-[0.95] max-w-4xl mx-auto">
                             Every week you wait{" "}
                             <span className="font-display-italic text-[var(--pb-blue-bright)]">
                                 costs you
                             </span>{" "}
                             real money.
                         </h2>
-                        <p className="mt-6 text-lg text-[var(--pb-grey)] max-w-2xl mx-auto">
+                        <p className="mt-4 text-base lg:text-lg text-[var(--pb-grey-2)] max-w-2xl mx-auto">
                             Run the math on your own crew. We&apos;ll show you what
                             disposable bags cost over five years vs. one Pak
                             Buddy per machine.
@@ -754,12 +763,10 @@ const BagTaxCalculator = () => {
                 </Reveal>
 
                 <Reveal delay={150}>
-                    <div
-                        className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-blue-bright)] uppercase mb-4"
-                    >
+                    <div className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-ink)] uppercase mb-3">
                         ◢ Your crew
                     </div>
-                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
                         {tiers.map((t) => {
                             const isActive = active === t.id;
                             return (
@@ -767,17 +774,15 @@ const BagTaxCalculator = () => {
                                     key={t.id}
                                     onClick={() => setActive(t.id)}
                                     data-testid={`tier-${t.id}`}
-                                    className={`text-left p-5 border transition-all ${
+                                    className={`text-left p-4 border-2 transition-all ${
                                         isActive
-                                            ? "bg-[var(--pb-blue)] border-[var(--pb-blue-bright)] text-[var(--pb-ink)] shadow-[4px_4px_0_0_var(--pb-blue-bright)]"
-                                            : "bg-[var(--pb-ink)] border-white/15 text-[var(--pb-cream)] hover:border-[var(--pb-blue-bright)]/60"
+                                            ? "bg-[var(--pb-ink)] border-[var(--pb-ink)] text-[var(--pb-cream)] shadow-[4px_4px_0_0_var(--pb-blue-bright)]"
+                                            : "bg-white border-[var(--pb-ink)]/15 text-[var(--pb-ink)] hover:border-[var(--pb-ink)]"
                                     }`}
                                 >
                                     <div
-                                        className={`font-block text-xl tracking-tight ${
-                                            isActive
-                                                ? "text-[var(--pb-ink)]"
-                                                : "text-white"
+                                        className={`font-block text-lg tracking-tight ${
+                                            isActive ? "text-white" : "text-[var(--pb-ink)]"
                                         }`}
                                     >
                                         {t.label}
@@ -785,8 +790,8 @@ const BagTaxCalculator = () => {
                                     <div
                                         className={`mt-1 font-mono text-[10px] tracking-[0.18em] uppercase ${
                                             isActive
-                                                ? "text-[var(--pb-ink)]/70"
-                                                : "text-[var(--pb-grey)]"
+                                                ? "text-white/70"
+                                                : "text-[var(--pb-grey-2)]"
                                         }`}
                                     >
                                         {t.sub}
@@ -798,26 +803,28 @@ const BagTaxCalculator = () => {
                 </Reveal>
 
                 <Reveal delay={250}>
-                    <div className="bg-[var(--pb-ink)] border border-white/10 p-6 lg:p-10">
-                        <div className="flex items-center justify-between mb-6">
-                            <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-grey)] uppercase">
-                                {vacs} machines running
+                    <div className="bg-white border-2 border-[var(--pb-ink)] p-5 lg:p-7 shadow-[6px_6px_0_0_var(--pb-blue-bright)]">
+                        <div className="flex items-center justify-between mb-4">
+                            <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-grey-2)] uppercase">
+                                {vacs} machine{vacs === 1 ? "" : "s"} running
                             </span>
                             <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-blue-bright)] uppercase">
                                 Real math
                             </span>
                         </div>
-                        <div className="space-y-1">
+                        <div className="space-y-0.5">
                             <Row
                                 label="Disposable bags — 1 year"
                                 value={fmtMoney(oneYear)}
                                 tone="bad"
+                                light
                             />
                             <Row
                                 label="Disposable bags — 5 years"
                                 value={fmtMoney(fiveYear)}
                                 tone="bad"
                                 bold
+                                light
                             />
                             <Row
                                 label={`Pak Buddy — total (5 years, ${vacs} × ${fmtMoney(
@@ -825,16 +832,18 @@ const BagTaxCalculator = () => {
                                 )})`}
                                 value={fmtMoney(pbTotal)}
                                 tone="good"
+                                light
                             />
-                            <div className="h-px bg-white/10 my-3" />
+                            <div className="h-px bg-[var(--pb-ink)]/15 my-2" />
                             <Row
                                 label="5-year savings"
                                 value={fmtMoney(savings)}
                                 tone="hero"
                                 bold
+                                light
                             />
                         </div>
-                        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                        <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-4">
                             <p className="font-mono text-[10px] tracking-[0.2em] text-[var(--pb-grey-2)] uppercase max-w-md">
                                 Estimate based on field data: avg crew burns
                                 ~$1,000/vac/year on disposable bags. Pak Buddy
@@ -852,24 +861,27 @@ const BagTaxCalculator = () => {
     );
 };
 
-const Row = ({ label, value, tone, bold }) => {
+const Row = ({ label, value, tone, bold, light = false }) => {
     const valueColor =
         tone === "hero"
             ? "text-[var(--pb-blue-bright)]"
             : tone === "good"
-                ? "text-white"
-                : "text-red-300";
+                ? light
+                    ? "text-[var(--pb-ink)]"
+                    : "text-white"
+                : "text-red-500";
+    const labelColor = light ? "text-[var(--pb-ink)]" : "text-[var(--pb-cream)]";
     return (
-        <div className="flex items-baseline justify-between py-2.5">
+        <div className="flex items-baseline justify-between py-2">
             <span
-                className={`text-[var(--pb-cream)] ${
-                    bold ? "font-block text-lg" : "text-base"
+                className={`${labelColor} ${
+                    bold ? "font-block text-base lg:text-lg" : "text-sm lg:text-base"
                 }`}
             >
                 {label}
             </span>
             <span
-                className={`font-display ${bold ? "text-4xl lg:text-5xl" : "text-2xl"} ${valueColor} tabular-nums`}
+                className={`font-display ${bold ? "text-3xl lg:text-4xl" : "text-xl lg:text-2xl"} ${valueColor} tabular-nums`}
             >
                 {value}
             </span>
@@ -892,7 +904,7 @@ const VsTable = () => {
     return (
         <section
             id="vs"
-            className="relative py-12 lg:py-20 bg-[var(--pb-ink)] overflow-hidden"
+            className="relative py-10 lg:py-14 bg-[var(--pb-ink)] overflow-hidden"
             data-testid="ads-vs"
         >
             <div className="max-w-[1100px] mx-auto px-5 lg:px-10">
@@ -994,7 +1006,7 @@ const Testimonials = () => {
     ];
     return (
         <section
-            className="relative py-12 lg:py-20 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+            className="relative py-10 lg:py-14 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
             data-testid="ads-testimonials"
         >
             <div className="max-w-[1200px] mx-auto px-5 lg:px-10">
@@ -1160,7 +1172,7 @@ const CrewPricing = () => {
     return (
         <section
             id="crew"
-            className="relative py-12 lg:py-20 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+            className="relative py-10 lg:py-14 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
             data-testid="ads-crew"
         >
             <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[var(--pb-blue-deep)]/15 blur-[140px] pointer-events-none" />
@@ -1386,16 +1398,16 @@ const FAQ = () => {
     ];
     return (
         <section
-            className="relative py-12 lg:py-16 bg-[var(--pb-ink)] overflow-hidden"
+            className="relative py-10 lg:py-14 bg-[var(--pb-cream)] overflow-hidden border-y border-[var(--pb-ink)]/10"
             data-testid="ads-faq"
         >
             <div className="max-w-[900px] mx-auto px-5 lg:px-10">
                 <Reveal>
-                    <div className="text-center mb-10">
-                        <span className="eyebrow inline-flex">
-                            Common questions
+                    <div className="text-center mb-8">
+                        <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] uppercase text-[var(--pb-blue-bright)] bg-[var(--pb-ink)] px-3 py-1.5">
+                            ◢ Common questions
                         </span>
-                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                        <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl text-[var(--pb-ink)] leading-[0.95]">
                             Before you{" "}
                             <span className="font-display-italic text-[var(--pb-blue-bright)]">
                                 order.
@@ -1407,7 +1419,7 @@ const FAQ = () => {
                     <Accordion
                         type="single"
                         collapsible
-                        className="w-full divide-y divide-white/10 border-t border-b border-white/10"
+                        className="w-full divide-y divide-[var(--pb-ink)]/15 border-t border-b border-[var(--pb-ink)]/15"
                     >
                         {items.map((it, i) => (
                             <AccordionItem
@@ -1416,10 +1428,10 @@ const FAQ = () => {
                                 className="border-b-0"
                                 data-testid={`faq-item-${i}`}
                             >
-                                <AccordionTrigger className="py-5 text-left font-display text-xl lg:text-2xl text-white hover:text-[var(--pb-blue-bright)] hover:no-underline">
+                                <AccordionTrigger className="py-4 text-left font-display text-lg lg:text-xl text-[var(--pb-ink)] hover:text-[var(--pb-blue-bright)] hover:no-underline">
                                     {it.q}
                                 </AccordionTrigger>
-                                <AccordionContent className="pb-5 text-base text-[var(--pb-grey)] leading-relaxed">
+                                <AccordionContent className="pb-4 text-base text-[var(--pb-grey-2)] leading-relaxed">
                                     {it.a}
                                 </AccordionContent>
                             </AccordionItem>
@@ -1434,7 +1446,7 @@ const FAQ = () => {
 /* ---------- 10. FINAL CTA ---------- */
 const FinalCTA = () => (
     <section
-        className="relative py-14 lg:py-20 overflow-hidden grain"
+        className="relative py-12 lg:py-16 overflow-hidden grain"
         data-testid="ads-final-cta"
         style={{
             background:
