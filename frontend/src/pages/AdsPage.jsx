@@ -251,23 +251,33 @@ const Hero = () => {
                     </div>
 
                     {/* Massive STOP headline burned into the image */}
-                    <Reveal className="absolute left-4 sm:left-6 lg:left-10 bottom-6 lg:bottom-10 right-4 sm:right-8 z-10">
+                    <Reveal className="absolute left-4 sm:left-6 lg:left-10 bottom-5 lg:bottom-8 right-4 sm:right-8 z-10">
                         <div
-                            className="font-display text-red-500 leading-[0.82] drop-shadow-[0_6px_20px_rgba(0,0,0,0.55)]"
+                            className="font-display text-red-500 leading-[0.78] drop-shadow-[0_8px_30px_rgba(0,0,0,0.7)]"
                             style={{
-                                fontSize: "clamp(4rem, 11vw, 10rem)",
-                                letterSpacing: "-0.04em",
+                                fontSize: "clamp(6.5rem, 19vw, 17rem)",
+                                letterSpacing: "-0.05em",
+                                textShadow:
+                                    "0 6px 28px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.5)",
                             }}
                             data-testid="hero-stop"
                         >
                             STOP
                         </div>
-                        <div className="mt-1 sm:mt-2 font-display text-white leading-tight drop-shadow-[0_3px_10px_rgba(0,0,0,0.7)] text-xl sm:text-2xl lg:text-4xl">
+                        <div
+                            className="mt-1 sm:mt-2 font-display text-white leading-[1] drop-shadow-[0_4px_14px_rgba(0,0,0,0.85)]"
+                            style={{
+                                fontSize: "clamp(1.75rem, 4.2vw, 3.75rem)",
+                                letterSpacing: "-0.015em",
+                                textShadow:
+                                    "0 3px 14px rgba(0,0,0,0.85), 0 1px 0 rgba(0,0,0,0.6)",
+                            }}
+                            data-testid="hero-subhead"
+                        >
                             paying the{" "}
-                            <span className="font-display-italic">bag tax.</span>
-                        </div>
-                        <div className="mt-3 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-white/75 max-w-md">
-                            $10–$20 every bag · every week · forever
+                            <span className="font-display-italic text-red-300">
+                                bag tax.
+                            </span>
                         </div>
                     </Reveal>
                 </div>
@@ -1442,7 +1452,6 @@ export default function AdsPage() {
                     },
                 }}
             />
-            <TrustBadgeBar />
             <AdsNav />
             <main>
                 <Hero />
