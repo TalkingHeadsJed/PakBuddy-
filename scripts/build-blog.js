@@ -144,6 +144,9 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage.startsWith("http")
   });
 </script>
 
+<!-- Audience Lab — ID Pixel -->
+<script src="https://cdn.idpixel.app/v1/idp-analytics-6a3434ccd45529747bbaf683.min.js" defer></script>
+
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
