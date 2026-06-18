@@ -65,6 +65,10 @@ Landing page for Pak Buddy, a reusable vacuum bag for commercial backpack vacuum
 - `build-blog.js` sitemap generator: removed `/ads` entry at source (canonical is `/`).
 - PENDING: Google Ads **conversion label** needed to fire conversion event on fleet-form success.
 
+## 2026-06-18 — Google Ads conversion event (DONE)
+- Conversion `AW-1058129782/-oC7CPfis8EcEPaOx_gD` (value 1.0 USD) fires in `AdsPage.jsx` CrewPricing submit handler, immediately after a successful `POST /api/fleet-inquiry` and `setSubmitted(true)`. Guarded by `typeof window.gtag === 'function'`. Fires once per submission, not on page load. Verified live: single conversion event with correct payload + success state shown.
+- NOTE: legacy `App.js` FleetInquiry form does NOT fire the conversion (legacy/hidden route).
+
 ## 2026-06-18 — Route swap: /ads promoted to homepage
 - `frontend/src/index.js` routing updated:
   - `/` → AdsPage (the high-conversion landing page, formerly only at /ads)

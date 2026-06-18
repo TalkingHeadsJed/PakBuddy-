@@ -1235,6 +1235,17 @@ const CrewPricing = () => {
             };
             await axios.post(`${API}/fleet-inquiry`, payload);
             setSubmitted(true);
+            // Google Ads conversion — fire once per successful submission.
+            if (
+                typeof window !== "undefined" &&
+                typeof window.gtag === "function"
+            ) {
+                window.gtag("event", "conversion", {
+                    send_to: "AW-1058129782/-oC7CPfis8EcEPaOx_gD",
+                    value: 1.0,
+                    currency: "USD",
+                });
+            }
             toast.success(
                 "Thanks — a real human will reply within one business day."
             );
