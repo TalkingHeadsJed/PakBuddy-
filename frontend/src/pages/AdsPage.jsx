@@ -10,6 +10,8 @@ import {
     RotateCcw,
     Lock,
     Send,
+    Play,
+    X,
 } from "lucide-react";
 import {
     Accordion,
@@ -167,148 +169,273 @@ const AdsNav = () => (
     </header>
 );
 
-/* ---------- 1. HERO — headline + side-by-side comparison ---------- */
-const Hero = () => (
-    <section
-        className="relative pt-10 lg:pt-14 pb-14 lg:pb-20 overflow-hidden grain"
-        data-testid="ads-hero"
-    >
-        <div className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full bg-[var(--pb-blue-deep)] opacity-20 blur-[120px] pointer-events-none" />
-        <div className="absolute -top-20 right-0 w-[420px] h-[420px] rounded-full bg-[var(--pb-blue)] opacity-15 blur-[120px] pointer-events-none" />
+/* ---------- Video Modal (Play Video CTA target) ---------- */
+const VideoModal = ({ open, onClose }) => {
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e) => e.key === "Escape" && onClose();
+        document.addEventListener("keydown", onKey);
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.removeEventListener("keydown", onKey);
+            document.body.style.overflow = prev;
+        };
+    }, [open, onClose]);
 
-        <div className="max-w-[1440px] mx-auto px-5 lg:px-10 relative">
-            {/* HEADLINE BLOCK */}
-            <div className="text-center mb-8 lg:mb-12">
-                <Reveal>
-                    <span className="eyebrow inline-flex">
-                        ◢ Made for commercial backpack vacuum crews
-                    </span>
-                </Reveal>
-                <Reveal delay={100}>
-                    <h1
-                        className="font-display mt-6 text-white leading-[0.88] max-w-[1100px] mx-auto"
-                        data-testid="hero-headline"
-                        style={{
-                            fontSize: "clamp(3rem, 8.5vw, 8.4rem)",
-                            letterSpacing: "-0.025em",
-                        }}
-                    >
-                        Stop paying the{" "}
-                        <span className="font-display-italic text-[var(--pb-blue-bright)]">
-                            bag tax.
-                        </span>
-                    </h1>
-                </Reveal>
-                <Reveal delay={220}>
-                    <p
-                        className="mt-6 lg:mt-8 mx-auto max-w-2xl text-lg lg:text-xl text-[var(--pb-grey)]"
-                        data-testid="hero-subline"
-                    >
-                        Pak Buddy is the patented 2-chamber reusable
-                        replacement for $10–$20 disposable bags. Replaces 7½
-                        in. to 9 in. bags for commercial, industrial &amp;
-                        cordless backpack vacuums.
-                    </p>
-                </Reveal>
-                <Reveal delay={340}>
-                    <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-                        <CTAPrimary testId="hero-cta-primary">
-                            Order Pak Buddy
-                        </CTAPrimary>
-                        <a
-                            href="#savings"
-                            className="pb-btn-ghost"
-                            data-testid="hero-cta-savings"
-                        >
-                            See my savings
-                            <ArrowRight className="w-4 h-4" />
-                        </a>
-                    </div>
-                </Reveal>
-                <Reveal delay={460}>
-                    <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-grey)]">
-                        <span className="inline-flex items-center gap-1.5 text-[var(--pb-blue-bright)]">
-                            <span className="flex">
-                                {[0, 1, 2, 3, 4].map((i) => (
-                                    <Star
-                                        key={i}
-                                        className="w-3.5 h-3.5 fill-[var(--pb-blue-bright)]"
-                                    />
-                                ))}
-                            </span>
-                            4.9 / 5
-                        </span>
-                        <span>· Free US shipping</span>
-                        <span>· 30-day return</span>
-                        <span>· Replaces 100s of disposables</span>
-                    </div>
-                </Reveal>
+    if (!open) return null;
+    return (
+        <div
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-5"
+            onClick={onClose}
+            data-testid="hero-video-modal"
+        >
+            <button
+                onClick={onClose}
+                className="absolute top-5 right-5 w-11 h-11 flex items-center justify-center bg-white/10 hover:bg-white/20 border border-white/20 text-white transition"
+                aria-label="Close video"
+                data-testid="hero-video-modal-close"
+            >
+                <X className="w-5 h-5" />
+            </button>
+            <div
+                className="relative w-full max-w-[420px] aspect-[9/16] bg-black border border-[var(--pb-blue-bright)]/40 overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+            >
+                <video
+                    src={TWO_CHAMBER_VIDEO}
+                    autoPlay
+                    loop
+                    controls
+                    playsInline
+                    className="w-full h-full object-cover"
+                    data-testid="hero-video-player"
+                />
+                <div className="absolute top-3 left-3 font-mono text-[10px] tracking-[0.25em] text-[var(--pb-blue-bright)] uppercase">
+                    ▶ Live demo · 2-chamber airflow
+                </div>
             </div>
+        </div>
+    );
+};
 
-            {/* SIDE-BY-SIDE COMPARISON */}
-            <div className="grid grid-cols-2 gap-3 lg:gap-6 items-stretch">
-                <Reveal delay={150}>
-                    <div className="relative h-[320px] sm:h-[440px] lg:h-[540px] overflow-hidden bg-[#1a0e0e] border border-red-500/30">
-                        <img
-                            src={DISPOSABLE_PILE}
-                            alt="A mountain of disposable backpack vacuum bags — the bag tax crews pay every week"
-                            className="absolute inset-0 w-full h-full object-cover opacity-90"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-b from-[#1a0e0e]/30 via-transparent to-[#1a0e0e]/95" />
-                        <div className="absolute top-4 left-4 right-4 flex items-start justify-between text-[11px] font-mono tracking-[0.2em] uppercase">
-                            <span className="text-red-300 bg-black/60 border border-red-400/40 px-2 py-1">
-                                Disposable
-                            </span>
-                            <span className="text-red-300 bg-black/60 border border-red-400/40 px-2 py-1">
-                                The bag tax
-                            </span>
-                        </div>
-                        <div className="absolute bottom-5 left-5 right-5">
-                            <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-red-300/70 mb-1">
-                                What you throw away
-                            </div>
-                            <p className="font-display-italic text-2xl sm:text-3xl lg:text-4xl text-red-100 leading-tight">
-                                Pile up.{" "}
-                                <span className="text-red-300 underline decoration-2 underline-offset-4">
-                                    Every week.
-                                </span>
-                            </p>
-                        </div>
+/* ---------- 1. HERO — full-bleed split-screen w/ Play Video ---------- */
+const Hero = () => {
+    const [videoOpen, setVideoOpen] = useState(false);
+    return (
+        <section
+            className="relative w-full overflow-hidden"
+            data-testid="ads-hero"
+        >
+            <div
+                className="relative grid grid-cols-2 w-full"
+                style={{ minHeight: "min(92vh, 880px)" }}
+            >
+                {/* ---------- LEFT: Disposable / STOP ---------- */}
+                <div
+                    className="relative overflow-hidden bg-[#1a1a1a]"
+                    data-testid="hero-left-disposable"
+                >
+                    <img
+                        src={DISPOSABLE_PILE}
+                        alt="A mountain of disposable backpack vacuum bags — the bag tax crews pay every week"
+                        className="absolute inset-0 w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/15 to-black/70" />
+
+                    {/* Top-left badge */}
+                    <div className="absolute top-5 left-5 sm:top-7 sm:left-7 z-10">
+                        <span
+                            className="inline-flex items-center gap-2 bg-red-600 text-white font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase px-3 py-1.5 shadow-lg"
+                            data-testid="hero-left-badge"
+                        >
+                            <X className="w-3.5 h-3.5" strokeWidth={3} />
+                            Disposable · The bag tax
+                        </span>
                     </div>
-                </Reveal>
-                <Reveal delay={250}>
-                    <div className="relative h-[320px] sm:h-[440px] lg:h-[540px] overflow-hidden bg-[var(--pb-ink-2)] border border-[var(--pb-blue-bright)]/40">
+
+                    {/* Massive STOP headline burned into the image */}
+                    <Reveal className="absolute left-5 sm:left-8 lg:left-12 bottom-8 lg:bottom-14 right-5 sm:right-10 z-10">
+                        <div
+                            className="font-display text-red-500 leading-[0.82] drop-shadow-[0_6px_20px_rgba(0,0,0,0.55)]"
+                            style={{
+                                fontSize: "clamp(5rem, 14vw, 13rem)",
+                                letterSpacing: "-0.04em",
+                            }}
+                            data-testid="hero-stop"
+                        >
+                            STOP
+                        </div>
+                        <div className="mt-2 sm:mt-3 font-display text-white leading-tight drop-shadow-[0_3px_10px_rgba(0,0,0,0.7)] text-2xl sm:text-3xl lg:text-5xl">
+                            paying the{" "}
+                            <span className="font-display-italic">bag tax.</span>
+                        </div>
+                        <div className="mt-3 sm:mt-4 font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase text-white/75 max-w-md">
+                            $10–$20 every bag · every week · forever
+                        </div>
+                    </Reveal>
+                </div>
+
+                {/* ---------- RIGHT: Reusable / Pak Buddy ---------- */}
+                <div
+                    className="relative overflow-hidden bg-[var(--pb-cream)]"
+                    data-testid="hero-right-reusable"
+                >
+                    {/* Blueprint grid bg */}
+                    <div
+                        className="absolute inset-0 opacity-[0.18] pointer-events-none"
+                        style={{
+                            backgroundImage:
+                                "linear-gradient(var(--pb-blue-bright) 1px, transparent 1px), linear-gradient(90deg, var(--pb-blue-bright) 1px, transparent 1px)",
+                            backgroundSize: "40px 40px",
+                        }}
+                    />
+
+                    {/* Top-right badge */}
+                    <div className="absolute top-5 right-5 sm:top-7 sm:right-7 z-10">
+                        <span
+                            className="inline-flex items-center gap-2 bg-[var(--pb-ink)] text-[var(--pb-blue-bright)] font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase px-3 py-1.5 shadow-lg"
+                            data-testid="hero-right-badge"
+                        >
+                            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={3} />
+                            Reusable · Forever
+                        </span>
+                    </div>
+
+                    {/* Product render — left half of right panel */}
+                    <div className="absolute left-0 top-0 bottom-0 w-[42%] sm:w-[45%] flex items-center justify-center p-4 sm:p-6 z-[1]">
                         <img
                             src={PRODUCT_RENDER}
                             alt="Pak Buddy — the patented reusable backpack vacuum bag"
-                            className="absolute inset-0 w-full h-full object-contain p-6 lg:p-10"
+                            className="max-h-[75%] max-w-full object-contain drop-shadow-[0_20px_50px_rgba(7,16,31,0.25)]"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--pb-ink)]/70" />
-                        <div className="absolute top-4 left-4 right-4 flex items-start justify-between text-[11px] font-mono tracking-[0.2em] uppercase">
-                            <span className="text-[var(--pb-blue-bright)] bg-black/60 border border-[var(--pb-blue-bright)]/40 px-2 py-1">
-                                Reusable
-                            </span>
-                            <span className="text-[var(--pb-blue-bright)] bg-black/60 border border-[var(--pb-blue-bright)]/40 px-2 py-1">
-                                Forever
-                            </span>
-                        </div>
-                        <div className="absolute bottom-5 left-5 right-5">
-                            <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-blue-bright)]/80 mb-1">
-                                What you buy once
+                    </div>
+
+                    {/* Right-side content stack */}
+                    <div className="absolute right-5 sm:right-8 lg:right-12 top-1/2 -translate-y-1/2 z-10 w-[55%] sm:w-[52%] max-w-[460px]">
+                        <Reveal>
+                            <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[var(--pb-grey-2)]">
+                                Get the
                             </div>
-                            <p className="font-display-italic text-2xl sm:text-3xl lg:text-4xl text-white leading-tight">
-                                One bag.{" "}
-                                <span className="text-[var(--pb-blue-bright)]">
-                                    Endlessly.
+                            <h1
+                                className="font-display mt-2 text-[var(--pb-ink)] leading-[0.88]"
+                                style={{
+                                    fontSize: "clamp(2.5rem, 6vw, 5.5rem)",
+                                    letterSpacing: "-0.025em",
+                                }}
+                                data-testid="hero-headline"
+                            >
+                                <span className="block text-[var(--pb-blue-bright)]">
+                                    REUSABLE
                                 </span>
-                            </p>
+                                <span className="block font-display-italic">
+                                    vac bag.
+                                </span>
+                            </h1>
+                        </Reveal>
+
+                        <Reveal delay={120}>
+                            <div className="mt-6 sm:mt-7 space-y-3">
+                                <a
+                                    href={STORE_URL}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group flex items-center justify-between gap-3 bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] px-5 py-4 font-block tracking-wide uppercase text-sm sm:text-base hover:bg-[var(--pb-ink)] hover:text-[var(--pb-blue-bright)] transition border-2 border-[var(--pb-blue-bright)]"
+                                    data-testid="hero-cta-crew"
+                                >
+                                    <span>Get crew pricing</span>
+                                    <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition" />
+                                </a>
+                                <div className="flex items-center gap-4">
+                                    <a
+                                        href={STORE_URL}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="flex-1 inline-flex items-center justify-center bg-transparent border-2 border-[var(--pb-ink)] text-[var(--pb-ink)] px-4 py-3 font-block tracking-wide uppercase text-xs sm:text-sm hover:bg-[var(--pb-ink)] hover:text-[var(--pb-cream)] transition"
+                                        data-testid="hero-cta-order"
+                                    >
+                                        Order Pak Buddy
+                                    </a>
+                                    <a
+                                        href="#savings"
+                                        className="font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[var(--pb-ink)] underline underline-offset-4 hover:text-[var(--pb-blue-bright)] transition whitespace-nowrap"
+                                        data-testid="hero-cta-savings"
+                                    >
+                                        See my savings
+                                    </a>
+                                </div>
+                            </div>
+                        </Reveal>
+
+                        <Reveal delay={220}>
+                            <div className="mt-6 sm:mt-8 flex items-center gap-3 flex-wrap">
+                                <span className="inline-flex items-center gap-1.5 text-[var(--pb-blue-bright)]">
+                                    {[0, 1, 2, 3, 4].map((i) => (
+                                        <Star
+                                            key={i}
+                                            className="w-3.5 h-3.5 fill-[var(--pb-blue-bright)]"
+                                        />
+                                    ))}
+                                </span>
+                                <span className="font-block text-sm text-[var(--pb-ink)]">
+                                    4.9 / 5
+                                </span>
+                                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--pb-grey-2)]">
+                                    · Free US shipping · 30-day return
+                                </span>
+                            </div>
+                        </Reveal>
+                    </div>
+
+                    {/* Bottom-left "Replaces 100s" badge */}
+                    <div className="absolute bottom-5 left-5 sm:bottom-7 sm:left-7 z-10">
+                        <div
+                            className="bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] px-3 py-2 shadow-lg"
+                            data-testid="hero-replaces-badge"
+                        >
+                            <div className="font-mono text-[9px] sm:text-[10px] tracking-[0.22em] uppercase">
+                                Replaces
+                            </div>
+                            <div className="font-block text-sm sm:text-base leading-tight">
+                                100s of disposables
+                            </div>
                         </div>
                     </div>
-                </Reveal>
+                </div>
+
+                {/* ---------- CENTER SEAM: Play Video CTA ---------- */}
+                <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-5">
+                    <button
+                        type="button"
+                        onClick={() => setVideoOpen(true)}
+                        className="group inline-flex items-center gap-3 bg-white text-[var(--pb-ink)] pl-3 pr-5 py-3 sm:pl-4 sm:pr-7 sm:py-4 shadow-[0_15px_40px_rgba(0,0,0,0.45)] hover:shadow-[0_20px_55px_rgba(0,0,0,0.6)] hover:-translate-y-0.5 transition border border-white/0 hover:border-[var(--pb-blue-bright)]"
+                        data-testid="hero-play-video-btn"
+                        aria-label="Play 2-chamber airflow demo video"
+                    >
+                        <span className="w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] rounded-full group-hover:scale-110 transition">
+                            <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-current ml-0.5" />
+                        </span>
+                        <span className="font-block text-sm sm:text-base uppercase tracking-wider">
+                            Play video
+                        </span>
+                    </button>
+                    <a
+                        href={STORE_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="hidden sm:flex w-12 h-12 items-center justify-center bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] rounded-full hover:bg-[var(--pb-ink)] hover:text-[var(--pb-blue-bright)] transition shadow-[0_10px_30px_rgba(0,0,0,0.4)]"
+                        data-testid="hero-center-arrow"
+                        aria-label="Order Pak Buddy"
+                    >
+                        <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+                    </a>
+                </div>
             </div>
-        </div>
-    </section>
-);
+
+            <VideoModal open={videoOpen} onClose={() => setVideoOpen(false)} />
+        </section>
+    );
+};
 
 /* ---------- 2. HOW IT WORKS — 2-chamber animation ---------- */
 const HowItWorks = () => (
