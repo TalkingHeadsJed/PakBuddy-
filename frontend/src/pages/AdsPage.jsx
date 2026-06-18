@@ -36,6 +36,7 @@ const TWO_CHAMBER_VIDEO = "/images/2chamber.webm";
 const CONTRACTOR_WALKING = "/images/contractor-walking.png";
 const CONTRACTOR_KNEELING = "/images/contractor-kneeling.png";
 const ANGELICA_HOLDING = "/images/angelica-holding.jpg";
+const ANGELICA_COMPARISON_HERO = "/images/angelica-comparison-hero.png";
 
 /* Hero "Play Video" target — same Vimeo as the main /  homepage hero */
 const HERO_VIMEO_ID = "1187115103";
@@ -573,19 +574,95 @@ const WhySwitch = () => {
             data-testid="ads-why"
         >
             <div className="max-w-[1440px] mx-auto px-5 lg:px-10">
-                <Reveal>
-                    <div className="text-center mb-14">
+                {/* Editorial row: image left, heading right */}
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center mb-14 lg:mb-20">
+                    <Reveal className="lg:col-span-5">
+                        <div className="relative">
+                            {/* Decorative offset frame */}
+                            <div className="absolute -inset-3 border border-[var(--pb-blue-bright)]/25 pointer-events-none" />
+                            <div className="relative overflow-hidden bg-[var(--pb-cream)] aspect-[4/5]">
+                                <img
+                                    src={ANGELICA_COMPARISON_HERO}
+                                    alt="Angelica wearing a backpack vacuum, holding the reusable Pak Buddy bag on the left and a disposable paper bag on the right"
+                                    className="absolute inset-0 w-full h-full object-cover"
+                                    data-testid="why-angelica-image"
+                                />
+                                {/* Bottom gradient for caption legibility */}
+                                <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/55 to-transparent" />
+
+                                {/* Left-bag callout (Pak Buddy) */}
+                                <div className="absolute left-4 bottom-20 sm:bottom-24 z-10">
+                                    <span className="inline-flex items-center gap-2 bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] font-mono text-[10px] tracking-[0.22em] uppercase px-2.5 py-1 shadow-lg">
+                                        <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={3} />
+                                        Pak Buddy
+                                    </span>
+                                </div>
+                                {/* Right-bag callout (Disposable) */}
+                                <div className="absolute right-4 bottom-20 sm:bottom-24 z-10">
+                                    <span className="inline-flex items-center gap-2 bg-red-600 text-white font-mono text-[10px] tracking-[0.22em] uppercase px-2.5 py-1 shadow-lg">
+                                        <XCircle className="w-3.5 h-3.5" strokeWidth={3} />
+                                        Disposable
+                                    </span>
+                                </div>
+                                {/* Bottom-left field caption */}
+                                <div className="absolute left-4 bottom-4 right-4 z-10 flex items-end justify-between gap-3">
+                                    <div>
+                                        <div className="font-mono text-[10px] tracking-[0.22em] text-white/80 uppercase">
+                                            Same vac · Same crew
+                                        </div>
+                                        <div className="font-display-italic text-white text-xl sm:text-2xl leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+                                            One you buy once.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </Reveal>
+
+                    <Reveal delay={120} className="lg:col-span-7">
                         <span className="eyebrow inline-flex">
                             Built to do three things
                         </span>
-                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                        <h2 className="font-display mt-5 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
                             Why every crew is{" "}
                             <span className="font-display-italic text-[var(--pb-blue-bright)]">
                                 switching.
                             </span>
                         </h2>
-                    </div>
-                </Reveal>
+                        <p className="mt-6 text-lg text-[var(--pb-cream)] leading-relaxed max-w-xl">
+                            One bag in her hand is a forever-reusable Pak Buddy.
+                            The other is the disposable she&apos;ll throw away
+                            tonight — and buy again next week. Across a fleet of
+                            vacuums that math compounds fast.
+                        </p>
+                        <div className="mt-8 grid sm:grid-cols-3 gap-4">
+                            <div className="border-l-2 border-[var(--pb-blue-bright)] pl-4">
+                                <div className="font-display text-3xl lg:text-4xl text-[var(--pb-blue-bright)] leading-none">
+                                    1×
+                                </div>
+                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                    Buy. Forever.
+                                </div>
+                            </div>
+                            <div className="border-l-2 border-red-500/60 pl-4">
+                                <div className="font-display text-3xl lg:text-4xl text-red-400 leading-none">
+                                    52×
+                                </div>
+                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                    Bags / vac / year
+                                </div>
+                            </div>
+                            <div className="border-l-2 border-white/30 pl-4">
+                                <div className="font-display text-3xl lg:text-4xl text-white leading-none">
+                                    0
+                                </div>
+                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                    Landfill bags
+                                </div>
+                            </div>
+                        </div>
+                    </Reveal>
+                </div>
 
                 <div className="grid md:grid-cols-3 gap-1 bg-white/10">
                     {benefits.map((b, i) => (
