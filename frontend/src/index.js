@@ -10,8 +10,14 @@ root.render(
     <React.StrictMode>
         <BrowserRouter>
             <Routes>
+                {/* New high-conversion landing page is now the homepage */}
+                <Route path="/" element={<AdsPage />} />
+                {/* Keep /ads working as an alias for live ad campaigns */}
                 <Route path="/ads" element={<AdsPage />} />
-                <Route path="*" element={<App />} />
+                {/* Previous homepage preserved as a hidden legacy fallback */}
+                <Route path="/legacy" element={<App />} />
+                {/* Any unknown route falls back to the main landing page */}
+                <Route path="*" element={<AdsPage />} />
             </Routes>
         </BrowserRouter>
     </React.StrictMode>,

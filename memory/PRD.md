@@ -54,6 +54,16 @@ Landing page for Pak Buddy, a reusable vacuum bag for commercial backpack vacuum
 - "30-day return" removed sitewide on /ads (TrustBadgeBar, hero rating row, TrustBar tile, FAQ, FinalCTA copy).
 - "Can be used without the filter" messaging added across HowItWorks bullets, TrustBar tile, FAQ, and FinalCTA caption.
 
+## 2026-06-18 — Route swap: /ads promoted to homepage
+- `frontend/src/index.js` routing updated:
+  - `/` → AdsPage (the high-conversion landing page, formerly only at /ads)
+  - `/ads` → AdsPage (kept working as alias for live Google Ads campaigns)
+  - `/legacy` → old homepage (`App.js`), HIDDEN (not linked anywhere, direct URL only)
+  - `*` (catch-all) → AdsPage
+- `public/sitemap.xml`: removed redundant `/ads` entry (canonical points to `/`). index.html canonical/og/title already describe the product, no change needed.
+- Verified: `/` renders new page, `/legacy` renders old homepage, `POST /api/fleet-inquiry` returns 200.
+- Recurring infra note: MariaDB is NOT pre-installed in forked preview pods. Reinstalled via apt + started (`mariadbd --user=mysql --datadir=/var/lib/mysql &`), recreated `pakbuddy` db/user. Backend depends on it at startup.
+
 ## Backlog (rolling)
 - P1: Verify /ads on mobile breakpoints (split hero stacks vertically below md).
 - P1: A/B vs current /ads hero copy (STOP vs Stop paying the bag tax).
