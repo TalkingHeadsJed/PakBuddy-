@@ -133,6 +133,17 @@ function pageShell({ title, description, canonical, ogImage, robots, jsonLd, bod
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage.startsWith("http") ? ogImage : SITE_URL + ogImage)}" />` : ""}
 <meta property="og:site_name" content="${esc(SITE_NAME)}" />
 
+<!-- Google Ads — Global site tag (gtag.js) — AW-1058129782 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-1058129782"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-1058129782', {
+    'linker': { 'domains': ['thefloorlord.com', 'mukbuddy.com', 'pakbuddystore.com'] }
+  });
+</script>
+
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
