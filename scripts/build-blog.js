@@ -133,37 +133,18 @@ function pageShell({ title, description, canonical, ogImage, robots, jsonLd, bod
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage.startsWith("http") ? ogImage : SITE_URL + ogImage)}" />` : ""}
 <meta property="og:site_name" content="${esc(SITE_NAME)}" />
 
-<!-- Google Ads — Global site tag (gtag.js) — AW-1058129782 -->
+<!-- Google Ads loader (external) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=AW-1058129782"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'AW-1058129782', {
-    'linker': { 'domains': ['thefloorlord.com', 'mukbuddy.com', 'pakbuddystore.com'] }
-  });
-</script>
 
-<!-- Audience Lab — ID Pixel -->
+<!-- Audience Lab — ID Pixel (external) -->
 <script src="https://cdn.idpixel.app/v1/idp-analytics-6a3434ccd45529747bbaf683.min.js" defer></script>
 
-<!-- Meta Pixel Code -->
-<script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '1536485121326286');
-fbq('track', 'PageView');
-</script>
+<!-- Google Ads init + Meta Pixel base — externalized to a same-origin file
+     so they satisfy a strict CSP (script-src 'self', no 'unsafe-inline'). -->
+<script src="/js/analytics.js"></script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1536485121326286&ev=PageView&noscript=1"
 /></noscript>
-<!-- End Meta Pixel Code -->
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
