@@ -776,7 +776,22 @@ const BagTaxCalculator = () => {
         { id: 3, label: "5–10 vacs", sub: "Multi-crew", vacs: 8 },
         { id: 4, label: "10+ vacs", sub: "Fleet / GC", vacs: 12 },
     ];
-    const [active, setActive] = useState(2);
+    // Pre-select a tier from the ?vacs=N URL param (Google Ads keyword targeting).
+    const tierFromVacs = (n) => {
+        if (!n || Number.isNaN(n)) return 2;
+        if (n <= 1) return 1;
+        if (n <= 4) return 2;
+        if (n <= 10) return 3;
+        return 4;
+    };
+    const [active, setActive] = useState(() =>
+        tierFromVacs(
+            parseInt(
+                new URLSearchParams(window.location.search).get("vacs"),
+                10
+            )
+        )
+    );
     const vacs = tiers.find((t) => t.id === active)?.vacs ?? 3;
 
     const oneYear = vacs * ANNUAL_BAG_COST_PER_VAC;
