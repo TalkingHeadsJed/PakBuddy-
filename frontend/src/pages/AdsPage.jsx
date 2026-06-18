@@ -1,0 +1,1338 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import axios from "axios";
+import {
+    ArrowRight,
+    CheckCircle2,
+    XCircle,
+    Star,
+    ShieldCheck,
+    Truck,
+    RotateCcw,
+    Lock,
+    Send,
+} from "lucide-react";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/components/ui/accordion";
+import { toast, Toaster } from "sonner";
+
+/* ---------- Brand constants ---------- */
+const STORE_URL = "https://thefloorlord.com/product/pak-buddy/";
+const API = "/api";
+const PRICE_PER_UNIT = 99; // ⬅ Update when final retail price is set
+const ANNUAL_BAG_COST_PER_VAC = 1000;
+
+const PAK_BUDDY_TEXT_LOGO = "/images/pakbuddy-text-logo.png";
+const PAK_BUDDY_FULL_LOGO = "/images/pakbuddy-full-logo.png";
+const FLOOR_LORD_LOGO = "/images/floor-lord-logo.png";
+const PRODUCT_RENDER = "/images/product-render.png";
+const DISPOSABLE_PILE = "/images/disposable-bags-pile.png";
+const TWO_CHAMBER_VIDEO = "/images/2chamber.webm";
+const CONTRACTOR_WALKING = "/images/contractor-walking.png";
+const CONTRACTOR_KNEELING = "/images/contractor-kneeling.png";
+const ANGELICA_HOLDING = "/images/angelica-holding.jpg";
+
+/* ---------- Helpers ---------- */
+const useReveal = () => {
+    const ref = useRef(null);
+    const [visible, setVisible] = useState(false);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setVisible(true);
+                    io.unobserve(el);
+                }
+            },
+            { threshold: 0.15 }
+        );
+        io.observe(el);
+        return () => io.disconnect();
+    }, []);
+    return [ref, visible];
+};
+
+const Reveal = ({ children, delay = 0, className = "" }) => {
+    const [ref, visible] = useReveal();
+    return (
+        <div
+            ref={ref}
+            className={className}
+            style={{
+                opacity: visible ? 1 : 0,
+                transform: visible ? "translateY(0)" : "translateY(30px)",
+                transition: `opacity .8s cubic-bezier(.22,1,.36,1) ${delay}ms, transform .8s cubic-bezier(.22,1,.36,1) ${delay}ms`,
+            }}
+        >
+            {children}
+        </div>
+    );
+};
+
+const fmtMoney = (n) =>
+    n.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+    });
+
+const CTAPrimary = ({ children = "Order Pak Buddy", testId, qty = 1 }) => (
+    <a
+        href={STORE_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="pb-btn"
+        data-testid={testId}
+        data-qty={qty}
+    >
+        <span>{children}</span>
+        <ArrowRight className="w-5 h-5" strokeWidth={2.5} />
+    </a>
+);
+
+const TrustBadgeBar = () => (
+    <div
+        className="w-full bg-[var(--pb-ink-2)] border-b border-white/10"
+        data-testid="trust-bar"
+    >
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-10 py-2.5 flex flex-wrap items-center justify-center gap-x-7 gap-y-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-grey-2)]">
+            <span className="flex items-center gap-2">
+                <ShieldCheck className="w-3.5 h-3.5 text-[var(--pb-blue-bright)]" />
+                US patented design
+            </span>
+            <span className="flex items-center gap-2">
+                <Truck className="w-3.5 h-3.5 text-[var(--pb-blue-bright)]" />
+                Free US shipping
+            </span>
+            <span className="flex items-center gap-2">
+                <RotateCcw className="w-3.5 h-3.5 text-[var(--pb-blue-bright)]" />
+                30-day return
+            </span>
+            <span className="flex items-center gap-2">
+                <Lock className="w-3.5 h-3.5 text-[var(--pb-blue-bright)]" />
+                Secure checkout
+            </span>
+        </div>
+    </div>
+);
+
+/* ---------- Nav (slim ads-page version) ---------- */
+const AdsNav = () => (
+    <header className="sticky top-0 z-50 bg-[rgba(7,16,31,0.92)] backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-10 py-3 flex items-center justify-between gap-4">
+            <a
+                href="/"
+                className="flex items-center gap-3"
+                data-testid="ads-nav-logo"
+            >
+                <img
+                    src={PAK_BUDDY_TEXT_LOGO}
+                    alt="Pak Buddy"
+                    className="h-7 w-auto"
+                />
+            </a>
+            <div className="hidden md:flex items-center gap-7 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-grey)]">
+                <a
+                    href="#how"
+                    className="hover:text-[var(--pb-blue-bright)] transition"
+                >
+                    How it works
+                </a>
+                <a
+                    href="#savings"
+                    className="hover:text-[var(--pb-blue-bright)] transition"
+                >
+                    Savings
+                </a>
+                <a
+                    href="#vs"
+                    className="hover:text-[var(--pb-blue-bright)] transition"
+                >
+                    Vs. disposable
+                </a>
+                <a
+                    href="#crew"
+                    className="hover:text-[var(--pb-blue-bright)] transition"
+                >
+                    Crew pricing
+                </a>
+            </div>
+            <CTAPrimary testId="ads-nav-cta">Order Pak Buddy</CTAPrimary>
+        </div>
+    </header>
+);
+
+/* ---------- 1. HERO — headline + side-by-side comparison ---------- */
+const Hero = () => (
+    <section
+        className="relative pt-10 lg:pt-14 pb-14 lg:pb-20 overflow-hidden grain"
+        data-testid="ads-hero"
+    >
+        <div className="absolute -top-40 -left-40 w-[560px] h-[560px] rounded-full bg-[var(--pb-blue-deep)] opacity-20 blur-[120px] pointer-events-none" />
+        <div className="absolute -top-20 right-0 w-[420px] h-[420px] rounded-full bg-[var(--pb-blue)] opacity-15 blur-[120px] pointer-events-none" />
+
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-10 relative">
+            {/* HEADLINE BLOCK */}
+            <div className="text-center mb-8 lg:mb-12">
+                <Reveal>
+                    <span className="eyebrow inline-flex">
+                        ◢ Made for commercial backpack vacuum crews
+                    </span>
+                </Reveal>
+                <Reveal delay={100}>
+                    <h1
+                        className="font-display mt-6 text-white leading-[0.88] max-w-[1100px] mx-auto"
+                        data-testid="hero-headline"
+                        style={{
+                            fontSize: "clamp(3rem, 8.5vw, 8.4rem)",
+                            letterSpacing: "-0.025em",
+                        }}
+                    >
+                        Stop paying the{" "}
+                        <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                            bag tax.
+                        </span>
+                    </h1>
+                </Reveal>
+                <Reveal delay={220}>
+                    <p
+                        className="mt-6 lg:mt-8 mx-auto max-w-2xl text-lg lg:text-xl text-[var(--pb-grey)]"
+                        data-testid="hero-subline"
+                    >
+                        Pak Buddy is the patented 2-chamber reusable
+                        replacement for $10–$20 disposable bags. Replaces 7½
+                        in. to 9 in. bags for commercial, industrial &amp;
+                        cordless backpack vacuums.
+                    </p>
+                </Reveal>
+                <Reveal delay={340}>
+                    <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+                        <CTAPrimary testId="hero-cta-primary">
+                            Order Pak Buddy
+                        </CTAPrimary>
+                        <a
+                            href="#savings"
+                            className="pb-btn-ghost"
+                            data-testid="hero-cta-savings"
+                        >
+                            See my savings
+                            <ArrowRight className="w-4 h-4" />
+                        </a>
+                    </div>
+                </Reveal>
+                <Reveal delay={460}>
+                    <div className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-grey)]">
+                        <span className="inline-flex items-center gap-1.5 text-[var(--pb-blue-bright)]">
+                            <span className="flex">
+                                {[0, 1, 2, 3, 4].map((i) => (
+                                    <Star
+                                        key={i}
+                                        className="w-3.5 h-3.5 fill-[var(--pb-blue-bright)]"
+                                    />
+                                ))}
+                            </span>
+                            4.9 / 5
+                        </span>
+                        <span>· Free US shipping</span>
+                        <span>· 30-day return</span>
+                        <span>· Replaces 100s of disposables</span>
+                    </div>
+                </Reveal>
+            </div>
+
+            {/* SIDE-BY-SIDE COMPARISON */}
+            <div className="grid grid-cols-2 gap-3 lg:gap-6 items-stretch">
+                <Reveal delay={150}>
+                    <div className="relative h-[320px] sm:h-[440px] lg:h-[540px] overflow-hidden bg-[#1a0e0e] border border-red-500/30">
+                        <img
+                            src={DISPOSABLE_PILE}
+                            alt="A mountain of disposable backpack vacuum bags — the bag tax crews pay every week"
+                            className="absolute inset-0 w-full h-full object-cover opacity-90"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-[#1a0e0e]/30 via-transparent to-[#1a0e0e]/95" />
+                        <div className="absolute top-4 left-4 right-4 flex items-start justify-between text-[11px] font-mono tracking-[0.2em] uppercase">
+                            <span className="text-red-300 bg-black/60 border border-red-400/40 px-2 py-1">
+                                Disposable
+                            </span>
+                            <span className="text-red-300 bg-black/60 border border-red-400/40 px-2 py-1">
+                                The bag tax
+                            </span>
+                        </div>
+                        <div className="absolute bottom-5 left-5 right-5">
+                            <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-red-300/70 mb-1">
+                                What you throw away
+                            </div>
+                            <p className="font-display-italic text-2xl sm:text-3xl lg:text-4xl text-red-100 leading-tight">
+                                Pile up.{" "}
+                                <span className="text-red-300 underline decoration-2 underline-offset-4">
+                                    Every week.
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </Reveal>
+                <Reveal delay={250}>
+                    <div className="relative h-[320px] sm:h-[440px] lg:h-[540px] overflow-hidden bg-[var(--pb-ink-2)] border border-[var(--pb-blue-bright)]/40">
+                        <img
+                            src={PRODUCT_RENDER}
+                            alt="Pak Buddy — the patented reusable backpack vacuum bag"
+                            className="absolute inset-0 w-full h-full object-contain p-6 lg:p-10"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--pb-ink)]/70" />
+                        <div className="absolute top-4 left-4 right-4 flex items-start justify-between text-[11px] font-mono tracking-[0.2em] uppercase">
+                            <span className="text-[var(--pb-blue-bright)] bg-black/60 border border-[var(--pb-blue-bright)]/40 px-2 py-1">
+                                Reusable
+                            </span>
+                            <span className="text-[var(--pb-blue-bright)] bg-black/60 border border-[var(--pb-blue-bright)]/40 px-2 py-1">
+                                Forever
+                            </span>
+                        </div>
+                        <div className="absolute bottom-5 left-5 right-5">
+                            <div className="font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-blue-bright)]/80 mb-1">
+                                What you buy once
+                            </div>
+                            <p className="font-display-italic text-2xl sm:text-3xl lg:text-4xl text-white leading-tight">
+                                One bag.{" "}
+                                <span className="text-[var(--pb-blue-bright)]">
+                                    Endlessly.
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </Reveal>
+            </div>
+        </div>
+    </section>
+);
+
+/* ---------- 2. HOW IT WORKS — 2-chamber animation ---------- */
+const HowItWorks = () => (
+    <section
+        id="how"
+        className="relative py-20 lg:py-32 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+        data-testid="ads-how"
+    >
+        <div className="absolute inset-0 blueprint-grid opacity-25 pointer-events-none" />
+        <div className="max-w-[1440px] mx-auto px-5 lg:px-10 relative">
+            <Reveal>
+                <div className="text-center mb-12">
+                    <span className="eyebrow inline-flex">How it works</span>
+                    <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white max-w-4xl mx-auto leading-[0.95]">
+                        The patented{" "}
+                        <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                            2-chamber
+                        </span>{" "}
+                        airflow.
+                    </h2>
+                </div>
+            </Reveal>
+
+            <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+                <Reveal delay={150} className="lg:col-span-6 order-2 lg:order-1">
+                    <p className="text-lg lg:text-xl text-[var(--pb-cream)] leading-relaxed">
+                        Air pulls debris into the{" "}
+                        <strong className="text-white">outer chamber</strong>,
+                        where heavier dust and fines drop out before they ever
+                        touch your filter. Only clean air continues through to
+                        the motor. That&apos;s why your suction stays strong and
+                        your motor runs cool.
+                    </p>
+                    <ul className="mt-8 space-y-3">
+                        {[
+                            {
+                                bold: "Outer chamber",
+                                rest: " traps heavy debris and fines",
+                            },
+                            {
+                                bold: "Inner chamber",
+                                rest: " delivers clean airflow to the motor",
+                            },
+                            {
+                                bold: "Filter stays clean",
+                                rest: " load after load",
+                            },
+                        ].map((p, i) => (
+                            <li
+                                key={i}
+                                className="flex items-start gap-3 p-4 border-l-2 border-[var(--pb-blue-bright)] bg-white/[0.02]"
+                            >
+                                <CheckCircle2 className="w-5 h-5 text-[var(--pb-blue-bright)] shrink-0 mt-0.5" />
+                                <span className="text-white">
+                                    <strong>{p.bold}</strong>
+                                    {p.rest}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                </Reveal>
+
+                <Reveal delay={200} className="lg:col-span-6 order-1 lg:order-2">
+                    <div className="relative">
+                        <div className="absolute -inset-2 border border-[var(--pb-blue-bright)]/30 pointer-events-none" />
+                        <div className="absolute -top-5 left-0 font-mono text-[10px] tracking-[0.3em] text-[var(--pb-blue-bright)] uppercase z-10">
+                            ▶ Live demo · 2-chamber airflow
+                        </div>
+                        <div className="relative aspect-[9/16] max-h-[620px] mx-auto w-full max-w-[400px] bg-black overflow-hidden border border-white/10">
+                            <video
+                                src={TWO_CHAMBER_VIDEO}
+                                autoPlay
+                                loop
+                                muted
+                                playsInline
+                                preload="metadata"
+                                aria-label="Pak Buddy 2-chamber airflow live demo"
+                                className="w-full h-full object-cover"
+                                data-testid="how-video"
+                            />
+                            <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between font-mono text-[10px] tracking-widest text-white/80 uppercase">
+                                <span>US patented design</span>
+                                <span className="text-[var(--pb-blue-bright)]">
+                                    ◉ LIVE
+                                </span>
+                            </div>
+                        </div>
+                        <p className="text-center mt-5 text-sm text-[var(--pb-grey)]">
+                            Real-time visualization of how Pak Buddy captures
+                            dust before it reaches your filter.
+                        </p>
+                    </div>
+                </Reveal>
+            </div>
+        </div>
+    </section>
+);
+
+/* ---------- 3. WHY — 3 benefits ---------- */
+const WhySwitch = () => {
+    const benefits = [
+        {
+            n: "01",
+            title: "Save Money.",
+            body: "Stop the bag tax. Crews burn ~$1,000/year on disposables for every backpack vacuum they run. One Pak Buddy replaces years of them.",
+            stat: "$1,000+",
+            unit: "per vac · per year",
+        },
+        {
+            n: "02",
+            title: "Improve Suction.",
+            body: "The patented 2-chamber design captures dust before it cakes onto your filter. Airflow stays open. Suction stays strong all day.",
+            stat: "Full",
+            unit: "suction · every load",
+        },
+        {
+            n: "03",
+            title: "Increase Motor Life.",
+            body: "Clogged bags cook your motor. Pak Buddy keeps the airflow path clean — your motor stays cool and stays alive longer.",
+            stat: "Cooler",
+            unit: "running · longer life",
+        },
+    ];
+    return (
+        <section
+            className="relative py-20 lg:py-32 bg-[var(--pb-ink)] overflow-hidden"
+            data-testid="ads-why"
+        >
+            <div className="max-w-[1440px] mx-auto px-5 lg:px-10">
+                <Reveal>
+                    <div className="text-center mb-14">
+                        <span className="eyebrow inline-flex">
+                            Built to do three things
+                        </span>
+                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                            Why every crew is{" "}
+                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                switching.
+                            </span>
+                        </h2>
+                    </div>
+                </Reveal>
+
+                <div className="grid md:grid-cols-3 gap-1 bg-white/10">
+                    {benefits.map((b, i) => (
+                        <Reveal key={i} delay={i * 120}>
+                            <div
+                                className="h-full bg-[var(--pb-ink-2)] p-7 lg:p-10 hover:bg-[var(--pb-ink-3)] transition-colors"
+                                data-testid={`why-card-${i}`}
+                            >
+                                <div className="flex items-start justify-between mb-6">
+                                    <span className="font-mono text-xs text-[var(--pb-blue-bright)] tracking-widest">
+                                        {b.n}
+                                    </span>
+                                    <span className="font-display text-5xl text-white/10 leading-none">
+                                        {b.n}
+                                    </span>
+                                </div>
+                                <h3 className="font-display text-3xl lg:text-4xl text-white leading-tight">
+                                    {b.title}
+                                </h3>
+                                <p className="mt-4 text-[var(--pb-cream)] leading-relaxed">
+                                    {b.body}
+                                </p>
+                                <div className="mt-8 pt-6 border-t border-white/10">
+                                    <div className="font-display text-4xl lg:text-5xl text-[var(--pb-blue-bright)] leading-none">
+                                        {b.stat}
+                                    </div>
+                                    <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                        {b.unit}
+                                    </div>
+                                </div>
+                            </div>
+                        </Reveal>
+                    ))}
+                </div>
+
+                <Reveal delay={400}>
+                    <div className="mt-12 flex flex-col items-center gap-3">
+                        <CTAPrimary testId="why-cta">Order Pak Buddy</CTAPrimary>
+                        <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                            Free shipping · 30-day return · Patented 2-chamber design
+                        </p>
+                    </div>
+                </Reveal>
+            </div>
+        </section>
+    );
+};
+
+/* ---------- 4. BAG TAX CALCULATOR ---------- */
+const BagTaxCalculator = () => {
+    const tiers = [
+        { id: 1, label: "1 vac", sub: "Solo or owner-op", vacs: 1 },
+        { id: 2, label: "2–4 vacs", sub: "Small crew", vacs: 3 },
+        { id: 3, label: "5–10 vacs", sub: "Multi-crew", vacs: 8 },
+        { id: 4, label: "10+ vacs", sub: "Fleet / GC", vacs: 12 },
+    ];
+    const [active, setActive] = useState(2);
+    const vacs = tiers.find((t) => t.id === active)?.vacs ?? 3;
+
+    const oneYear = vacs * ANNUAL_BAG_COST_PER_VAC;
+    const fiveYear = oneYear * 5;
+    const pbTotal = vacs * PRICE_PER_UNIT;
+    const savings = fiveYear - pbTotal;
+
+    return (
+        <section
+            id="savings"
+            className="relative py-20 lg:py-32 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+            data-testid="ads-savings"
+        >
+            <div className="absolute inset-0 blueprint-grid opacity-20 pointer-events-none" />
+            <div className="max-w-[1200px] mx-auto px-5 lg:px-10 relative">
+                <Reveal>
+                    <div className="text-center mb-12">
+                        <span className="eyebrow inline-flex">The bag tax</span>
+                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95] max-w-4xl mx-auto">
+                            Every week you wait{" "}
+                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                costs you
+                            </span>{" "}
+                            real money.
+                        </h2>
+                        <p className="mt-6 text-lg text-[var(--pb-grey)] max-w-2xl mx-auto">
+                            Run the math on your own crew. We&apos;ll show you what
+                            disposable bags cost over five years vs. one Pak
+                            Buddy per machine.
+                        </p>
+                    </div>
+                </Reveal>
+
+                <Reveal delay={150}>
+                    <div
+                        className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-blue-bright)] uppercase mb-4"
+                    >
+                        ◢ Your crew
+                    </div>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
+                        {tiers.map((t) => {
+                            const isActive = active === t.id;
+                            return (
+                                <button
+                                    key={t.id}
+                                    onClick={() => setActive(t.id)}
+                                    data-testid={`tier-${t.id}`}
+                                    className={`text-left p-5 border transition-all ${
+                                        isActive
+                                            ? "bg-[var(--pb-blue)] border-[var(--pb-blue-bright)] text-[var(--pb-ink)] shadow-[4px_4px_0_0_var(--pb-blue-bright)]"
+                                            : "bg-[var(--pb-ink)] border-white/15 text-[var(--pb-cream)] hover:border-[var(--pb-blue-bright)]/60"
+                                    }`}
+                                >
+                                    <div
+                                        className={`font-block text-xl tracking-tight ${
+                                            isActive
+                                                ? "text-[var(--pb-ink)]"
+                                                : "text-white"
+                                        }`}
+                                    >
+                                        {t.label}
+                                    </div>
+                                    <div
+                                        className={`mt-1 font-mono text-[10px] tracking-[0.18em] uppercase ${
+                                            isActive
+                                                ? "text-[var(--pb-ink)]/70"
+                                                : "text-[var(--pb-grey)]"
+                                        }`}
+                                    >
+                                        {t.sub}
+                                    </div>
+                                </button>
+                            );
+                        })}
+                    </div>
+                </Reveal>
+
+                <Reveal delay={250}>
+                    <div className="bg-[var(--pb-ink)] border border-white/10 p-6 lg:p-10">
+                        <div className="flex items-center justify-between mb-6">
+                            <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-grey)] uppercase">
+                                {vacs} machines running
+                            </span>
+                            <span className="font-mono text-[10px] tracking-[0.25em] text-[var(--pb-blue-bright)] uppercase">
+                                Real math
+                            </span>
+                        </div>
+                        <div className="space-y-1">
+                            <Row
+                                label="Disposable bags — 1 year"
+                                value={fmtMoney(oneYear)}
+                                tone="bad"
+                            />
+                            <Row
+                                label="Disposable bags — 5 years"
+                                value={fmtMoney(fiveYear)}
+                                tone="bad"
+                                bold
+                            />
+                            <Row
+                                label={`Pak Buddy — total (5 years, ${vacs} × ${fmtMoney(
+                                    PRICE_PER_UNIT
+                                )})`}
+                                value={fmtMoney(pbTotal)}
+                                tone="good"
+                            />
+                            <div className="h-px bg-white/10 my-3" />
+                            <Row
+                                label="5-year savings"
+                                value={fmtMoney(savings)}
+                                tone="hero"
+                                bold
+                            />
+                        </div>
+                        <div className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <p className="font-mono text-[10px] tracking-[0.2em] text-[var(--pb-grey-2)] uppercase max-w-md">
+                                Estimate based on field data: avg crew burns
+                                ~$1,000/vac/year on disposable bags. Pak Buddy
+                                at {fmtMoney(PRICE_PER_UNIT)}/vac, one-time, no
+                                replacement filters required.
+                            </p>
+                            <CTAPrimary testId="savings-cta" qty={vacs}>
+                                Equip my {vacs} vac{vacs === 1 ? "" : "s"} now
+                            </CTAPrimary>
+                        </div>
+                    </div>
+                </Reveal>
+            </div>
+        </section>
+    );
+};
+
+const Row = ({ label, value, tone, bold }) => {
+    const valueColor =
+        tone === "hero"
+            ? "text-[var(--pb-blue-bright)]"
+            : tone === "good"
+                ? "text-white"
+                : "text-red-300";
+    return (
+        <div className="flex items-baseline justify-between py-2.5">
+            <span
+                className={`text-[var(--pb-cream)] ${
+                    bold ? "font-block text-lg" : "text-base"
+                }`}
+            >
+                {label}
+            </span>
+            <span
+                className={`font-display ${bold ? "text-4xl lg:text-5xl" : "text-2xl"} ${valueColor} tabular-nums`}
+            >
+                {value}
+            </span>
+        </div>
+    );
+};
+
+/* ---------- 5. VS DISPOSABLE TABLE ---------- */
+const VsTable = () => {
+    const rows = [
+        { feature: "Reusable", pb: true, disp: false },
+        { feature: "Stronger suction over time", pb: true, disp: false },
+        { feature: "Protects motor", pb: true, disp: false },
+        { feature: "Replaces 7½ in.–9 in. bags", pb: true, disp: true, dispNote: "Sized to fit only" },
+        { feature: "Recurring weekly cost", pb: false, disp: true, dispBad: true },
+        { feature: "Generates landfill waste", pb: false, disp: true, dispBad: true },
+        { feature: "One-time purchase", pb: true, disp: false },
+    ];
+
+    return (
+        <section
+            id="vs"
+            className="relative py-20 lg:py-32 bg-[var(--pb-ink)] overflow-hidden"
+            data-testid="ads-vs"
+        >
+            <div className="max-w-[1100px] mx-auto px-5 lg:px-10">
+                <Reveal>
+                    <div className="text-center mb-12">
+                        <span className="eyebrow inline-flex">Head to head</span>
+                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                            Pak Buddy{" "}
+                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                vs.
+                            </span>{" "}
+                            disposable bags.
+                        </h2>
+                    </div>
+                </Reveal>
+                <Reveal delay={150}>
+                    <div className="overflow-x-auto border border-white/10">
+                        <table className="w-full text-left">
+                            <thead>
+                                <tr className="bg-[var(--pb-ink-2)]">
+                                    <th className="font-mono text-[11px] tracking-[0.22em] text-[var(--pb-grey)] uppercase px-5 py-4 w-1/2">
+                                        Feature
+                                    </th>
+                                    <th className="font-block text-sm text-white uppercase tracking-wider px-5 py-4 bg-[var(--pb-blue)]/15 border-l border-[var(--pb-blue-bright)]/40">
+                                        Pak Buddy
+                                    </th>
+                                    <th className="font-block text-sm text-red-300 uppercase tracking-wider px-5 py-4 border-l border-white/10">
+                                        Disposable Bags
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {rows.map((r, i) => (
+                                    <tr
+                                        key={i}
+                                        className="border-t border-white/10"
+                                        data-testid={`vs-row-${i}`}
+                                    >
+                                        <td className="px-5 py-4 text-[var(--pb-cream)]">
+                                            {r.feature}
+                                        </td>
+                                        <td className="px-5 py-4 bg-[var(--pb-blue)]/5 border-l border-[var(--pb-blue-bright)]/30">
+                                            {r.pb ? (
+                                                <CheckCircle2 className="w-5 h-5 text-[var(--pb-blue-bright)]" />
+                                            ) : (
+                                                <XCircle className="w-5 h-5 text-red-400/70" />
+                                            )}
+                                        </td>
+                                        <td className="px-5 py-4 border-l border-white/10">
+                                            <div className="flex items-center gap-2">
+                                                {r.disp ? (
+                                                    r.dispBad ? (
+                                                        <XCircle className="w-5 h-5 text-red-400" />
+                                                    ) : (
+                                                        <CheckCircle2 className="w-5 h-5 text-[var(--pb-grey-2)]" />
+                                                    )
+                                                ) : (
+                                                    <XCircle className="w-5 h-5 text-red-400/70" />
+                                                )}
+                                                {r.dispNote && (
+                                                    <span className="text-xs text-[var(--pb-grey)]">
+                                                        {r.dispNote}
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                </Reveal>
+            </div>
+        </section>
+    );
+};
+
+/* ---------- 6. TESTIMONIALS ---------- */
+const Testimonials = () => {
+    const items = [
+        {
+            q: "Stopped buying bags six months ago. Suction's better than when the vac was new.",
+            n: "Mike R.",
+            role: "Janitorial contractor",
+            img: CONTRACTOR_WALKING,
+        },
+        {
+            q: "We were dropping $80/week on bags across the trucks. Pak Buddy paid back in a month.",
+            n: "Carlos D.",
+            role: "Restoration crew (4 vacs)",
+            img: CONTRACTOR_KNEELING,
+        },
+        {
+            q: "Outlasted three replacement bags and one vacuum so far. Just keeps working.",
+            n: "Angelica P.",
+            role: "Commercial cleaner",
+            img: ANGELICA_HOLDING,
+        },
+    ];
+    return (
+        <section
+            className="relative py-20 lg:py-32 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+            data-testid="ads-testimonials"
+        >
+            <div className="max-w-[1200px] mx-auto px-5 lg:px-10">
+                <Reveal>
+                    <div className="text-center mb-12">
+                        <span className="eyebrow inline-flex">4.9 / 5</span>
+                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                            Real crews.{" "}
+                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                Real results.
+                            </span>
+                        </h2>
+                    </div>
+                </Reveal>
+                <div className="grid md:grid-cols-3 gap-5">
+                    {items.map((t, i) => (
+                        <Reveal key={i} delay={i * 100}>
+                            <figure
+                                className="h-full bg-[var(--pb-ink)] border border-white/10 hover:border-[var(--pb-blue-bright)]/60 transition-colors p-7 flex flex-col"
+                                data-testid={`testimonial-${i}`}
+                            >
+                                <div className="flex items-center gap-1 mb-4 text-[var(--pb-blue-bright)]">
+                                    {[0, 1, 2, 3, 4].map((s) => (
+                                        <Star
+                                            key={s}
+                                            className="w-4 h-4 fill-[var(--pb-blue-bright)]"
+                                        />
+                                    ))}
+                                </div>
+                                <blockquote className="font-display-italic text-xl lg:text-2xl text-white leading-snug flex-1">
+                                    &ldquo;{t.q}&rdquo;
+                                </blockquote>
+                                <figcaption className="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
+                                    <img
+                                        src={t.img}
+                                        alt={t.n}
+                                        loading="lazy"
+                                        className="w-11 h-11 rounded-full object-cover border border-white/10"
+                                    />
+                                    <div>
+                                        <div className="font-block text-sm text-white">
+                                            {t.n}
+                                        </div>
+                                        <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-blue-bright)] uppercase">
+                                            {t.role}
+                                        </div>
+                                    </div>
+                                </figcaption>
+                            </figure>
+                        </Reveal>
+                    ))}
+                </div>
+            </div>
+        </section>
+    );
+};
+
+/* ---------- 7. TRUST BAR (4-col guarantees) ---------- */
+const TrustBar = () => {
+    const tiles = [
+        {
+            icon: <RotateCcw className="w-6 h-6" />,
+            head: "30-day return",
+            body: "Not for you? Send it back. No restock fee.",
+        },
+        {
+            icon: <Truck className="w-6 h-6" />,
+            head: "Free US shipping",
+            body: "Ships from US. No surprise fees at checkout.",
+        },
+        {
+            icon: <ShieldCheck className="w-6 h-6" />,
+            head: "US patented",
+            body: "Real engineering, not a knockoff bag.",
+        },
+        {
+            icon: <Lock className="w-6 h-6" />,
+            head: "Secure checkout",
+            body: "256-bit SSL via The Floor Lord. Cards & PayPal.",
+        },
+    ];
+    return (
+        <section
+            className="py-14 lg:py-16 bg-[var(--pb-ink)]"
+            data-testid="ads-trust"
+        >
+            <div className="max-w-[1200px] mx-auto px-5 lg:px-10 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8">
+                {tiles.map((t, i) => (
+                    <Reveal key={i} delay={i * 80}>
+                        <div className="flex flex-col gap-3">
+                            <span className="text-[var(--pb-blue-bright)]">
+                                {t.icon}
+                            </span>
+                            <div className="font-block text-base text-white">
+                                {t.head}
+                            </div>
+                            <p className="text-sm text-[var(--pb-grey)] leading-relaxed">
+                                {t.body}
+                            </p>
+                        </div>
+                    </Reveal>
+                ))}
+            </div>
+        </section>
+    );
+};
+
+/* ---------- 8. CREW PRICING FORM ---------- */
+const CrewPricing = () => {
+    const [form, setForm] = useState({
+        name: "",
+        email: "",
+        phone: "",
+        crews: "",
+        vacs: "",
+        website: "", // honeypot
+    });
+    const [submitting, setSubmitting] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
+
+    const submit = async (e) => {
+        e.preventDefault();
+        if (!form.name.trim() || !form.email.trim()) {
+            toast.error("We need your name and email to reply.");
+            return;
+        }
+        setSubmitting(true);
+        try {
+            const payload = {
+                name: form.name,
+                email: form.email,
+                company: form.phone || undefined,
+                crews: form.crews || undefined,
+                message: [form.vacs && `Vacs: ${form.vacs}`, "Source: /ads"]
+                    .filter(Boolean)
+                    .join(" · "),
+                website: form.website,
+            };
+            await axios.post(`${API}/fleet-inquiry`, payload);
+            setSubmitted(true);
+            toast.success(
+                "Thanks — a real human will reply within one business day."
+            );
+            setForm({
+                name: "",
+                email: "",
+                phone: "",
+                crews: "",
+                vacs: "",
+                website: "",
+            });
+        } catch (err) {
+            const msg =
+                err?.response?.data?.detail?.[0]?.msg ||
+                err?.response?.data?.detail ||
+                "Something went wrong. Please try again.";
+            toast.error(typeof msg === "string" ? msg : "Submission failed.");
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
+    return (
+        <section
+            id="crew"
+            className="relative py-20 lg:py-32 bg-[var(--pb-ink-2)] overflow-hidden border-y border-white/10"
+            data-testid="ads-crew"
+        >
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-[var(--pb-blue-deep)]/15 blur-[140px] pointer-events-none" />
+            <div className="max-w-[1100px] mx-auto px-5 lg:px-10 relative">
+                <div className="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+                    <Reveal className="lg:col-span-5">
+                        <span className="eyebrow">
+                            Step 2 · Crew pricing
+                        </span>
+                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                            Get your crew{" "}
+                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                set up.
+                            </span>
+                        </h2>
+                        <p className="mt-6 text-lg text-[var(--pb-grey)] leading-relaxed max-w-md">
+                            Tell us what you run and we&apos;ll come back with crew
+                            pricing within one business day. A real human
+                            replies — no call center, no spam.
+                        </p>
+                        <div className="mt-8 flex items-center gap-3 p-4 border border-[var(--pb-blue-bright)]/30 bg-[var(--pb-blue)]/5">
+                            <Lock className="w-5 h-5 text-[var(--pb-blue-bright)] shrink-0" />
+                            <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                One business day reply · we never share your info
+                            </span>
+                        </div>
+                    </Reveal>
+
+                    <Reveal delay={150} className="lg:col-span-7 w-full">
+                        {submitted ? (
+                            <div
+                                className="p-10 lg:p-14 border border-[var(--pb-blue-bright)]/40 bg-[var(--pb-ink)] text-center"
+                                data-testid="crew-success"
+                            >
+                                <CheckCircle2 className="w-12 h-12 text-[var(--pb-blue-bright)] mx-auto" />
+                                <h3 className="mt-5 font-display text-3xl lg:text-4xl text-white">
+                                    Got it.
+                                </h3>
+                                <p className="mt-3 text-[var(--pb-grey)]">
+                                    A real human will reply within one business day.
+                                </p>
+                                <button
+                                    onClick={() => setSubmitted(false)}
+                                    className="mt-7 pb-btn-ghost"
+                                    data-testid="crew-reset"
+                                >
+                                    Send another inquiry
+                                </button>
+                            </div>
+                        ) : (
+                            <form
+                                onSubmit={submit}
+                                className="relative p-7 lg:p-10 border border-white/10 bg-[var(--pb-ink)] space-y-5"
+                                data-testid="crew-form"
+                            >
+                                <div className="grid sm:grid-cols-2 gap-5">
+                                    <F
+                                        label="Name"
+                                        required
+                                        value={form.name}
+                                        onChange={(v) => setForm({ ...form, name: v })}
+                                        testId="crew-name"
+                                    />
+                                    <F
+                                        label="Email"
+                                        type="email"
+                                        required
+                                        value={form.email}
+                                        onChange={(v) => setForm({ ...form, email: v })}
+                                        testId="crew-email"
+                                    />
+                                </div>
+                                <F
+                                    label="Phone (optional)"
+                                    type="tel"
+                                    value={form.phone}
+                                    onChange={(v) => setForm({ ...form, phone: v })}
+                                    testId="crew-phone"
+                                />
+                                <div className="grid sm:grid-cols-2 gap-5">
+                                    <Select
+                                        label="How many crews?"
+                                        value={form.crews}
+                                        onChange={(v) =>
+                                            setForm({ ...form, crews: v })
+                                        }
+                                        options={[
+                                            "1 crew",
+                                            "2–4 crews",
+                                            "5–9 crews",
+                                            "10+ crews",
+                                        ]}
+                                        testId="crew-crews"
+                                    />
+                                    <Select
+                                        label="How many backpack vacuums?"
+                                        value={form.vacs}
+                                        onChange={(v) =>
+                                            setForm({ ...form, vacs: v })
+                                        }
+                                        options={[
+                                            "1 machine",
+                                            "2–4 machines",
+                                            "5–10 machines",
+                                            "10+ machines",
+                                        ]}
+                                        testId="crew-vacs"
+                                    />
+                                </div>
+
+                                {/* Honeypot */}
+                                <div
+                                    aria-hidden="true"
+                                    style={{
+                                        position: "absolute",
+                                        left: "-10000px",
+                                        top: "auto",
+                                        width: "1px",
+                                        height: "1px",
+                                        overflow: "hidden",
+                                    }}
+                                >
+                                    <label>
+                                        Website
+                                        <input
+                                            type="text"
+                                            name="website"
+                                            tabIndex={-1}
+                                            autoComplete="off"
+                                            value={form.website}
+                                            onChange={(e) =>
+                                                setForm({
+                                                    ...form,
+                                                    website: e.target.value,
+                                                })
+                                            }
+                                        />
+                                    </label>
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    className="pb-btn w-full justify-center"
+                                    disabled={submitting}
+                                    data-testid="crew-submit"
+                                >
+                                    <span>
+                                        {submitting
+                                            ? "Sending…"
+                                            : "Send me crew pricing"}
+                                    </span>
+                                    <Send className="w-5 h-5" strokeWidth={2.5} />
+                                </button>
+                                <p className="font-mono text-[9px] tracking-[0.22em] text-[var(--pb-grey-2)] uppercase">
+                                    By submitting, you agree to be contacted about Pak Buddy.
+                                </p>
+                            </form>
+                        )}
+                    </Reveal>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+const F = ({ label, type = "text", value, onChange, required, testId }) => (
+    <label className="block">
+        <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-blue-bright)] uppercase block mb-2">
+            {label}
+            {required ? " *" : ""}
+        </span>
+        <input
+            type={type}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            required={required}
+            className="w-full bg-[var(--pb-ink-2)] border border-white/15 px-4 py-3 text-white placeholder:text-[var(--pb-grey-2)] focus:outline-none focus:border-[var(--pb-blue-bright)] transition"
+            data-testid={testId}
+        />
+    </label>
+);
+
+const Select = ({ label, value, onChange, options, testId }) => (
+    <label className="block">
+        <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-blue-bright)] uppercase block mb-2">
+            {label}
+        </span>
+        <select
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            className="w-full bg-[var(--pb-ink-2)] border border-white/15 px-4 py-3 text-white focus:outline-none focus:border-[var(--pb-blue-bright)] transition"
+            data-testid={testId}
+        >
+            <option value="">Select</option>
+            {options.map((o) => (
+                <option key={o} value={o}>
+                    {o}
+                </option>
+            ))}
+        </select>
+    </label>
+);
+
+/* ---------- 9. FAQ ---------- */
+const FAQ = () => {
+    const items = [
+        {
+            q: "Will it fit my backpack vacuum?",
+            a: "Pak Buddy replaces 7½ in. to 9 in. disposable bags used in commercial, industrial, and cordless backpack vacuums. If you're outfitting a fleet, use the crew-pricing form above and we'll confirm fit for your exact machine before you order.",
+        },
+        {
+            q: "Is it actually reusable?",
+            a: "Yes — fully reusable. Empty the debris on the job, give it a shake, and it's ready for the next run. Built with durable, high-flow material designed for repeated commercial job-site use.",
+        },
+        {
+            q: "Does Pak Buddy work for fine dust and drywall debris?",
+            a: "Yes. The patented 2-chamber design separates heavier debris and fines into the outer chamber before air ever reaches your filter — so fine dust loads (drywall, concrete, restoration cleanup) don't choke your suction.",
+        },
+        {
+            q: "What if I don't like it?",
+            a: "30-day return. No restock fee. Send it back and we refund.",
+        },
+    ];
+    return (
+        <section
+            className="relative py-20 lg:py-28 bg-[var(--pb-ink)] overflow-hidden"
+            data-testid="ads-faq"
+        >
+            <div className="max-w-[900px] mx-auto px-5 lg:px-10">
+                <Reveal>
+                    <div className="text-center mb-10">
+                        <span className="eyebrow inline-flex">
+                            Common questions
+                        </span>
+                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                            Before you{" "}
+                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                order.
+                            </span>
+                        </h2>
+                    </div>
+                </Reveal>
+                <Reveal delay={100}>
+                    <Accordion
+                        type="single"
+                        collapsible
+                        className="w-full divide-y divide-white/10 border-t border-b border-white/10"
+                    >
+                        {items.map((it, i) => (
+                            <AccordionItem
+                                key={i}
+                                value={`item-${i}`}
+                                className="border-b-0"
+                                data-testid={`faq-item-${i}`}
+                            >
+                                <AccordionTrigger className="py-5 text-left font-display text-xl lg:text-2xl text-white hover:text-[var(--pb-blue-bright)] hover:no-underline">
+                                    {it.q}
+                                </AccordionTrigger>
+                                <AccordionContent className="pb-5 text-base text-[var(--pb-grey)] leading-relaxed">
+                                    {it.a}
+                                </AccordionContent>
+                            </AccordionItem>
+                        ))}
+                    </Accordion>
+                </Reveal>
+            </div>
+        </section>
+    );
+};
+
+/* ---------- 10. FINAL CTA ---------- */
+const FinalCTA = () => (
+    <section
+        className="relative py-24 lg:py-32 overflow-hidden grain"
+        data-testid="ads-final-cta"
+        style={{
+            background:
+                "radial-gradient(ellipse at center, var(--pb-ink-3) 0%, var(--pb-ink) 70%)",
+        }}
+    >
+        <div className="absolute inset-0 blueprint-grid opacity-30 pointer-events-none" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full bg-[var(--pb-blue)]/15 blur-[140px] pointer-events-none" />
+        <div className="max-w-[1100px] mx-auto px-5 lg:px-10 relative text-center">
+            <Reveal>
+                <h2 className="font-display text-5xl sm:text-6xl lg:text-8xl text-white leading-[0.9]">
+                    Stop paying the{" "}
+                    <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                        bag tax.
+                    </span>{" "}
+                    Today.
+                </h2>
+            </Reveal>
+            <Reveal delay={150}>
+                <p className="mt-8 text-lg lg:text-xl text-[var(--pb-grey)] max-w-2xl mx-auto">
+                    One reusable bag per vac. Stronger suction. Longer motor life.
+                    Free shipping. 30 days to send it back if it doesn&apos;t pay for
+                    itself.
+                </p>
+            </Reveal>
+            <Reveal delay={300}>
+                <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+                    <CTAPrimary testId="final-cta">Order Pak Buddy</CTAPrimary>
+                    <a href="#crew" className="pb-btn-ghost">
+                        Crew pricing
+                        <ArrowRight className="w-4 h-4" />
+                    </a>
+                </div>
+                <p className="mt-6 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                    Most crews order one per machine. Bulk pricing for 5+ — ask.
+                </p>
+            </Reveal>
+        </div>
+    </section>
+);
+
+/* ---------- Footer (slim) ---------- */
+const Footer = () => (
+    <footer
+        className="bg-[var(--pb-ink-2)] border-t border-white/10 py-10"
+        data-testid="ads-footer"
+    >
+        <div className="max-w-[1200px] mx-auto px-5 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-5">
+            <div className="flex items-center gap-3">
+                <img
+                    src={FLOOR_LORD_LOGO}
+                    alt="The Floor Lord"
+                    className="w-8 h-8 object-contain"
+                />
+                <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey-2)] uppercase">
+                    Pak Buddy™ · Created by The Floor Lord
+                </div>
+            </div>
+            <div className="flex items-center gap-5 font-mono text-[10px] tracking-[0.22em] uppercase text-[var(--pb-grey)]">
+                <a
+                    href="/"
+                    className="hover:text-[var(--pb-blue-bright)] transition"
+                >
+                    Home
+                </a>
+                <a
+                    href="/blog"
+                    className="hover:text-[var(--pb-blue-bright)] transition"
+                >
+                    Blog
+                </a>
+            </div>
+        </div>
+    </footer>
+);
+
+/* ---------- PAGE ---------- */
+export default function AdsPage() {
+    useEffect(() => {
+        document.title =
+            "Pak Buddy™ — Reusable Backpack Vacuum Bag · Stop the Bag Tax | Order Today";
+    }, []);
+    return (
+        <div className="min-h-screen bg-[var(--pb-ink)] text-[var(--pb-cream)]">
+            <Toaster
+                theme="dark"
+                position="top-center"
+                toastOptions={{
+                    style: {
+                        background: "var(--pb-ink-2)",
+                        border: "1px solid rgba(69,164,255,0.4)",
+                        color: "var(--pb-cream)",
+                    },
+                }}
+            />
+            <TrustBadgeBar />
+            <AdsNav />
+            <main>
+                <Hero />
+                <HowItWorks />
+                <WhySwitch />
+                <BagTaxCalculator />
+                <VsTable />
+                <Testimonials />
+                <TrustBar />
+                <CrewPricing />
+                <FAQ />
+                <FinalCTA />
+            </main>
+            <Footer />
+        </div>
+    );
+}

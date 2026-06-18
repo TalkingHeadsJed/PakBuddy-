@@ -378,6 +378,7 @@ function renderSitemap(posts) {
   const base = [
     { loc: `${SITE_URL}/`, priority: "1.0", changefreq: "weekly" },
     { loc: `${SITE_URL}/blog`, priority: "0.8", changefreq: "weekly" },
+    { loc: `${SITE_URL}/ads`, priority: "0.9", changefreq: "monthly" },
     { loc: `${SITE_URL}/#fleet`, priority: "0.7", changefreq: "monthly" },
   ];
   const postUrls = posts.map((p) => ({
