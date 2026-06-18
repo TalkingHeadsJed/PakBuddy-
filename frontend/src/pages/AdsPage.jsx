@@ -30,7 +30,7 @@ const ANNUAL_BAG_COST_PER_VAC = 1000;
 const PAK_BUDDY_TEXT_LOGO = "/images/pakbuddy-text-logo.png";
 const PAK_BUDDY_FULL_LOGO = "/images/pakbuddy-full-logo.png";
 const FLOOR_LORD_LOGO = "/images/floor-lord-logo.png";
-const PRODUCT_RENDER = "/images/product-render-dark.png";
+const PRODUCT_RENDER = "/images/product-render-cutout.png";
 const DISPOSABLE_PILE = "/images/disposable-bags-pile.png";
 const TWO_CHAMBER_VIDEO = "/images/2chamber.webm";
 const CONTRACTOR_WALKING = "/images/contractor-walking.png";
@@ -272,27 +272,25 @@ const Hero = () => {
                     </Reveal>
                 </div>
 
-                {/* ---------- RIGHT: Reusable / Pak Buddy (DARK) ---------- */}
+                {/* ---------- RIGHT: Reusable / Pak Buddy (LIGHT — for contrast) ---------- */}
                 <div
-                    className="relative overflow-hidden bg-[var(--pb-ink)]"
+                    className="relative overflow-hidden bg-[var(--pb-cream)]"
                     data-testid="hero-right-reusable"
                 >
                     {/* Blueprint grid bg */}
                     <div
-                        className="absolute inset-0 opacity-[0.12] pointer-events-none"
+                        className="absolute inset-0 opacity-[0.18] pointer-events-none"
                         style={{
                             backgroundImage:
                                 "linear-gradient(var(--pb-blue-bright) 1px, transparent 1px), linear-gradient(90deg, var(--pb-blue-bright) 1px, transparent 1px)",
                             backgroundSize: "40px 40px",
                         }}
                     />
-                    {/* Soft glow */}
-                    <div className="absolute left-[15%] top-1/2 -translate-y-1/2 w-[55%] h-[55%] rounded-full bg-[var(--pb-blue-bright)]/10 blur-[80px] pointer-events-none" />
 
                     {/* Top-right badge */}
                     <div className="absolute top-4 right-4 sm:top-6 sm:right-6 z-10">
                         <span
-                            className="inline-flex items-center gap-2 bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase px-3 py-1.5 shadow-lg"
+                            className="inline-flex items-center gap-2 bg-[var(--pb-ink)] text-[var(--pb-blue-bright)] font-mono text-[10px] sm:text-[11px] tracking-[0.22em] uppercase px-3 py-1.5 shadow-lg"
                             data-testid="hero-right-badge"
                         >
                             <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={3} />
@@ -305,18 +303,18 @@ const Hero = () => {
                         <img
                             src={PRODUCT_RENDER}
                             alt="Pak Buddy — the patented reusable backpack vacuum bag"
-                            className="max-h-[88%] max-w-full object-contain drop-shadow-[0_25px_55px_rgba(69,164,255,0.25)]"
+                            className="max-h-[88%] max-w-full object-contain drop-shadow-[0_25px_55px_rgba(7,16,31,0.35)]"
                         />
                     </div>
 
                     {/* Right-side content stack */}
                     <div className="absolute right-4 sm:right-6 lg:right-10 top-1/2 -translate-y-1/2 z-10 w-[54%] max-w-[460px]">
                         <Reveal>
-                            <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[var(--pb-grey)]">
+                            <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.28em] uppercase text-[var(--pb-grey-2)]">
                                 Get the
                             </div>
                             <h1
-                                className="font-display mt-2 text-white leading-[0.88]"
+                                className="font-display mt-2 text-[var(--pb-ink)] leading-[0.88]"
                                 style={{
                                     fontSize: "clamp(2.25rem, 5.2vw, 4.75rem)",
                                     letterSpacing: "-0.025em",
@@ -336,7 +334,7 @@ const Hero = () => {
                             <div className="mt-5 sm:mt-6 space-y-3">
                                 <a
                                     href="#crew"
-                                    className="group flex items-center justify-between gap-3 bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] px-5 py-3.5 font-block tracking-wide uppercase text-sm sm:text-base hover:bg-white transition border-2 border-[var(--pb-blue-bright)]"
+                                    className="group flex items-center justify-between gap-3 bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] px-5 py-3.5 font-block tracking-wide uppercase text-sm sm:text-base hover:bg-[var(--pb-ink)] hover:text-[var(--pb-blue-bright)] transition border-2 border-[var(--pb-blue-bright)]"
                                     data-testid="hero-cta-crew"
                                 >
                                     <span>Get crew pricing</span>
@@ -347,14 +345,14 @@ const Hero = () => {
                                         href={STORE_URL}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex-1 inline-flex items-center justify-center bg-transparent border-2 border-white/40 text-white px-4 py-3 font-block tracking-wide uppercase text-xs sm:text-sm hover:border-[var(--pb-blue-bright)] hover:text-[var(--pb-blue-bright)] transition"
+                                        className="flex-1 inline-flex items-center justify-center bg-transparent border-2 border-[var(--pb-ink)] text-[var(--pb-ink)] px-4 py-3 font-block tracking-wide uppercase text-xs sm:text-sm hover:bg-[var(--pb-ink)] hover:text-[var(--pb-cream)] transition"
                                         data-testid="hero-cta-order"
                                     >
                                         Order Pak Buddy
                                     </a>
                                     <a
                                         href="#savings"
-                                        className="font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase text-white underline underline-offset-4 hover:text-[var(--pb-blue-bright)] transition whitespace-nowrap"
+                                        className="font-mono text-[11px] sm:text-xs tracking-[0.18em] uppercase text-[var(--pb-ink)] underline underline-offset-4 hover:text-[var(--pb-blue-bright)] transition whitespace-nowrap"
                                         data-testid="hero-cta-savings"
                                     >
                                         See my savings
@@ -373,10 +371,10 @@ const Hero = () => {
                                         />
                                     ))}
                                 </span>
-                                <span className="font-block text-sm text-white">
+                                <span className="font-block text-sm text-[var(--pb-ink)]">
                                     4.9 / 5
                                 </span>
-                                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--pb-grey)]">
+                                <span className="font-mono text-[10px] tracking-[0.2em] uppercase text-[var(--pb-grey-2)]">
                                     · Free US shipping
                                 </span>
                             </div>

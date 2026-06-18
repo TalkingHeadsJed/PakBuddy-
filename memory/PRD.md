@@ -41,3 +41,21 @@ Landing page for Pak Buddy, a reusable vacuum bag for commercial backpack vacuum
 - P2: Add ROI calculator ("enter # crews → see yearly bag spend saved").
 - P2: Add FAQ accordion.
 - P2: Add bulk/fleet inquiry form.
+
+
+## 2026-02 — /ads landing page (mukbuddy-style)
+- Dedicated paid-traffic landing page at /ads (`/app/frontend/src/pages/AdsPage.jsx`).
+- Full-bleed 50/50 split hero matching mukbuddy.com/ads structure:
+  - Left: disposable-pile image + red "STOP / paying the bag tax." headline burned in.
+  - Right: cream blueprint-grid panel + transparent-cutout Pak Buddy bag image + REUSABLE / vac bag. headline + GET CREW PRICING / ORDER PAK BUDDY CTAs + 4.9/5 rating + "Replaces 100s of disposables" badge.
+  - Center seam: Play Video button → modal embed of the homepage Vimeo (1187115103 / 5f13bd3cbe — the Pak Buddy Sales Film).
+- Subsequent folds (kept tight, no `py-32` paddings): HowItWorks (2-chamber demo + filter-free note), WhySwitch (3 benefit cards), BagTaxCalculator (vac-count tier toggle + 5-yr savings math), VsTable, Testimonials, TrustBar (No filter required · Free US shipping · US patented · Secure checkout), CrewPricing form (POST /api/fleet-inquiry), FAQ, FinalCTA.
+- Bag image background removed via Pillow flood-fill (scripts/remove_bg → product-render-cutout.png).
+- "30-day return" removed sitewide on /ads (TrustBadgeBar, hero rating row, TrustBar tile, FAQ, FinalCTA copy).
+- "Can be used without the filter" messaging added across HowItWorks bullets, TrustBar tile, FAQ, and FinalCTA caption.
+
+## Backlog (rolling)
+- P1: Verify /ads on mobile breakpoints (split hero stacks vertically below md).
+- P1: A/B vs current /ads hero copy (STOP vs Stop paying the bag tax).
+- P2: Connect Play Video CTA click to analytics event.
+- P2: Apply same fold-spacing tightening to the main / landing page if user wants parity.
