@@ -1040,26 +1040,24 @@ const VsTable = () => {
     );
 };
 
-/* ---------- 6. TESTIMONIALS ---------- */
+/* ---------- 6. TESTIMONIALS — Pak Buddy main-site style ---------- */
 const Testimonials = () => {
-    const items = [
+    const quotes = [
         {
-            q: "Stopped buying bags six months ago. Suction's better than when the vac was new.",
-            n: "Mike R.",
-            role: "Janitorial contractor",
-            img: CONTRACTOR_WALKING,
+            q: "It feels like a completely different machine.",
+            role: "Job-site contractor",
         },
         {
-            q: "We were dropping $80/week on bags across the trucks. Pak Buddy paid back in a month.",
-            n: "Carlos D.",
-            role: "Restoration crew (4 vacs)",
-            img: CONTRACTOR_KNEELING,
+            q: "The suction boost is insane — it sticks to the floor.",
+            role: "Cleaning crew lead",
         },
         {
-            q: "Outlasted three replacement bags and one vacuum so far. Just keeps working.",
-            n: "Angelica P.",
-            role: "Commercial cleaner",
-            img: ANGELICA_HOLDING,
+            q: "Guys are finishing jobs faster because Pak Buddy doesn't lose power.",
+            role: "Operations manager",
+        },
+        {
+            q: "We are saving hundreds of dollars with Pak Buddy!",
+            role: "Small business owner",
         },
     ];
     return (
@@ -1068,55 +1066,73 @@ const Testimonials = () => {
             data-testid="ads-testimonials"
         >
             <div className="max-w-[1200px] mx-auto px-5 lg:px-10">
-                <Reveal>
-                    <div className="text-center mb-12">
-                        <span className="eyebrow inline-flex">4.9 / 5</span>
-                        <h2 className="font-display mt-6 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
-                            Real crews.{" "}
-                            <span className="font-display-italic text-[var(--pb-blue-bright)]">
-                                Real results.
-                            </span>
-                        </h2>
+                <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-end mb-8 lg:mb-10">
+                    <div className="lg:col-span-7">
+                        <Reveal>
+                            <span className="eyebrow">§ 05 — Field reports</span>
+                        </Reveal>
+                        <Reveal delay={120}>
+                            <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl text-white leading-[0.95]">
+                                Contractors are already{" "}
+                                <span className="font-display-italic text-[var(--pb-blue-bright)]">
+                                    making
+                                </span>{" "}
+                                the switch to Pak Buddy.
+                            </h2>
+                        </Reveal>
                     </div>
-                </Reveal>
-                <div className="grid md:grid-cols-3 gap-5">
-                    {items.map((t, i) => (
+                    <div className="lg:col-span-5">
+                        <Reveal delay={240}>
+                            <p className="text-base lg:text-lg text-[var(--pb-grey)] leading-relaxed">
+                                Once crews try Pak Buddy, they don&apos;t go back to
+                                disposable bags. Here&apos;s what they&apos;re saying
+                                on the job.
+                            </p>
+                        </Reveal>
+                    </div>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-4 lg:gap-5">
+                    {quotes.map((t, i) => (
                         <Reveal key={i} delay={i * 100}>
                             <figure
-                                className="h-full bg-[var(--pb-ink)] border border-white/10 hover:border-[var(--pb-blue-bright)]/60 transition-colors p-7 flex flex-col"
+                                className="relative p-7 lg:p-9 bg-[var(--pb-ink)] border border-white/10 hover:border-[var(--pb-blue-bright)]/60 transition-colors h-full flex flex-col"
                                 data-testid={`testimonial-${i}`}
                             >
-                                <div className="flex items-center gap-1 mb-4 text-[var(--pb-blue-bright)]">
-                                    {[0, 1, 2, 3, 4].map((s) => (
-                                        <Star
-                                            key={s}
-                                            className="w-4 h-4 fill-[var(--pb-blue-bright)]"
-                                        />
-                                    ))}
-                                </div>
-                                <blockquote className="font-display-italic text-xl lg:text-2xl text-white leading-snug flex-1">
-                                    &ldquo;{t.q}&rdquo;
+                                <span
+                                    aria-hidden="true"
+                                    className="font-display absolute top-3 left-5 text-7xl lg:text-8xl leading-none text-[var(--pb-blue)]/70 select-none"
+                                >
+                                    &ldquo;
+                                </span>
+                                <blockquote className="relative font-display text-xl lg:text-2xl text-white leading-snug pt-10 flex-1">
+                                    {t.q}
                                 </blockquote>
-                                <figcaption className="mt-6 pt-5 border-t border-white/10 flex items-center gap-3">
-                                    <img
-                                        src={t.img}
-                                        alt={t.n}
-                                        loading="lazy"
-                                        className="w-11 h-11 rounded-full object-cover border border-white/10"
-                                    />
-                                    <div>
-                                        <div className="font-block text-sm text-white">
-                                            {t.n}
-                                        </div>
-                                        <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-blue-bright)] uppercase">
-                                            {t.role}
-                                        </div>
-                                    </div>
+                                <figcaption className="mt-6 pt-4 border-t border-white/10 flex items-center justify-between">
+                                    <span className="font-mono text-[10px] lg:text-xs tracking-[0.22em] text-[var(--pb-blue-bright)] uppercase">
+                                        {t.role}
+                                    </span>
+                                    <span className="flex gap-0.5">
+                                        {[0, 1, 2, 3, 4].map((s) => (
+                                            <Star
+                                                key={s}
+                                                className="w-3.5 h-3.5 fill-[var(--pb-blue-bright)] text-[var(--pb-blue-bright)]"
+                                            />
+                                        ))}
+                                    </span>
                                 </figcaption>
                             </figure>
                         </Reveal>
                     ))}
                 </div>
+
+                <Reveal delay={500}>
+                    <div className="mt-10 text-center">
+                        <p className="font-display-italic text-xl lg:text-2xl text-[var(--pb-grey)] max-w-3xl mx-auto">
+                            Once crews switch to Pak Buddy, they don&apos;t go back.
+                        </p>
+                    </div>
+                </Reveal>
             </div>
         </section>
     );
