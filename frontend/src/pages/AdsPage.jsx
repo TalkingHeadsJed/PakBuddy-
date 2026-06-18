@@ -615,7 +615,7 @@ const WhySwitch = () => {
     ];
     return (
         <section
-            className="relative py-10 lg:py-14 bg-[var(--pb-ink)] overflow-hidden"
+            className="relative py-10 lg:py-14 bg-[var(--pb-cream)] overflow-hidden border-y border-[var(--pb-ink)]/10"
             data-testid="ads-why"
         >
             <div className="max-w-[1440px] mx-auto px-5 lg:px-10">
@@ -665,16 +665,16 @@ const WhySwitch = () => {
                     </Reveal>
 
                     <Reveal delay={120} className="lg:col-span-7">
-                        <span className="eyebrow inline-flex">
-                            Built to do three things
+                        <span className="inline-flex items-center gap-2 font-mono text-[10px] tracking-[0.28em] uppercase text-[var(--pb-blue-bright)] bg-[var(--pb-ink)] px-3 py-1.5">
+                            ◢ Built to do three things
                         </span>
-                        <h2 className="font-display mt-5 text-4xl sm:text-5xl lg:text-6xl text-white leading-[0.95]">
+                        <h2 className="font-display mt-5 text-3xl sm:text-4xl lg:text-5xl text-[var(--pb-ink)] leading-[0.95]">
                             Why every crew is{" "}
                             <span className="font-display-italic text-[var(--pb-blue-bright)]">
                                 switching.
                             </span>
                         </h2>
-                        <p className="mt-6 text-lg text-[var(--pb-cream)] leading-relaxed max-w-xl">
+                        <p className="mt-6 text-lg text-[var(--pb-grey-2)] leading-relaxed max-w-xl">
                             One bag in her hand is a forever-reusable Pak Buddy.
                             The other is the disposable she&apos;ll throw away
                             tonight — and buy again next week. Across a fleet of
@@ -685,23 +685,23 @@ const WhySwitch = () => {
                                 <div className="font-display text-3xl lg:text-4xl text-[var(--pb-blue-bright)] leading-none">
                                     1×
                                 </div>
-                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey-2)] uppercase">
                                     Buy. Forever.
                                 </div>
                             </div>
-                            <div className="border-l-2 border-red-500/60 pl-4">
-                                <div className="font-display text-3xl lg:text-4xl text-red-400 leading-none">
+                            <div className="border-l-2 border-red-500/70 pl-4">
+                                <div className="font-display text-3xl lg:text-4xl text-red-500 leading-none">
                                     52×
                                 </div>
-                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey-2)] uppercase">
                                     Bags / vac / year
                                 </div>
                             </div>
-                            <div className="border-l-2 border-white/30 pl-4">
-                                <div className="font-display text-3xl lg:text-4xl text-white leading-none">
+                            <div className="border-l-2 border-[var(--pb-ink)]/30 pl-4">
+                                <div className="font-display text-3xl lg:text-4xl text-[var(--pb-ink)] leading-none">
                                     0
                                 </div>
-                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                                <div className="mt-2 font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey-2)] uppercase">
                                     Landfill bags
                                 </div>
                             </div>
@@ -709,7 +709,7 @@ const WhySwitch = () => {
                     </Reveal>
                 </div>
 
-                <div className="grid md:grid-cols-3 gap-1 bg-white/10">
+                <div className="grid md:grid-cols-3 gap-1 bg-[var(--pb-ink)]/15">
                     {benefits.map((b, i) => (
                         <Reveal key={i} delay={i * 120}>
                             <div
@@ -759,7 +759,7 @@ const WhySwitch = () => {
                 <Reveal delay={400}>
                     <div className="mt-8 flex flex-col items-center gap-2">
                         <CTAPrimary testId="why-cta">Order Pak Buddy</CTAPrimary>
-                        <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey)] uppercase">
+                        <p className="font-mono text-[10px] tracking-[0.22em] text-[var(--pb-grey-2)] uppercase">
                             Free shipping · Patented 2-chamber design · Works without a filter
                         </p>
                     </div>
