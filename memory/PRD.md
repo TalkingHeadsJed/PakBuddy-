@@ -54,6 +54,17 @@ Landing page for Pak Buddy, a reusable vacuum bag for commercial backpack vacuum
 - "30-day return" removed sitewide on /ads (TrustBadgeBar, hero rating row, TrustBar tile, FAQ, FinalCTA copy).
 - "Can be used without the filter" messaging added across HowItWorks bullets, TrustBar tile, FAQ, and FinalCTA caption.
 
+## 2026-06-18 — Tracking pixels + ?vacs pre-select
+- **Audience Lab (ID Pixel)** added site-wide: `index.html` <head> + `build-blog.js` template. Verified loading on live page.
+- **Meta (Facebook) Pixel `1536485121326286`** added:
+  - Base code in `index.html` <head> + `<noscript>`; same in `build-blog.js`.
+  - SPA route-change PageView: `MetaPixelRouteTracker` in `index.js` uses `useLocation` and fires `fbq('track','PageView')` on every client-side route change (skips initial render to avoid double-counting the base-code PageView).
+  - Verified: `fbq` defined, pixel ID registered, `fbevents.js` injected. (Sandbox blocks outbound facebook.com/tr beacons; fires in prod.)
+- **Google Ads tag** `AW-1058129782` + **PostHog** still present (unchanged).
+- Bag Tax calculator now reads `?vacs=N` URL param → auto-selects tier (1 / 2–4 / 5–10 / 10+). Verified `/?vacs=8` selects 5–10 tier.
+- `build-blog.js` sitemap generator: removed `/ads` entry at source (canonical is `/`).
+- PENDING: Google Ads **conversion label** needed to fire conversion event on fleet-form success.
+
 ## 2026-06-18 — Route swap: /ads promoted to homepage
 - `frontend/src/index.js` routing updated:
   - `/` → AdsPage (the high-conversion landing page, formerly only at /ads)

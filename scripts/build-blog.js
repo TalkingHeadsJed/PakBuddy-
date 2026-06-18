@@ -147,6 +147,24 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage.startsWith("http")
 <!-- Audience Lab — ID Pixel -->
 <script src="https://cdn.idpixel.app/v1/idp-analytics-6a3434ccd45529747bbaf683.min.js" defer></script>
 
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1536485121326286');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1536485121326286&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
@@ -392,7 +410,6 @@ function renderSitemap(posts) {
   const base = [
     { loc: `${SITE_URL}/`, priority: "1.0", changefreq: "weekly" },
     { loc: `${SITE_URL}/blog`, priority: "0.8", changefreq: "weekly" },
-    { loc: `${SITE_URL}/ads`, priority: "0.9", changefreq: "monthly" },
     { loc: `${SITE_URL}/#fleet`, priority: "0.7", changefreq: "monthly" },
   ];
   const postUrls = posts.map((p) => ({

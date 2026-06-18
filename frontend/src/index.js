@@ -1,14 +1,33 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import "@/index.css";
 import App from "@/App";
 import AdsPage from "@/pages/AdsPage";
+
+// Fire a Meta Pixel PageView on every client-side route change.
+// The initial PageView is already sent by the base pixel code in index.html,
+// so we skip the first render to avoid double-counting it.
+const MetaPixelRouteTracker = () => {
+    const location = useLocation();
+    const isFirst = useRef(true);
+    useEffect(() => {
+        if (isFirst.current) {
+            isFirst.current = false;
+            return;
+        }
+        if (typeof window !== "undefined" && typeof window.fbq === "function") {
+            window.fbq("track", "PageView");
+        }
+    }, [location.pathname, location.search]);
+    return null;
+};
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
     <React.StrictMode>
         <BrowserRouter>
+            <MetaPixelRouteTracker />
             <Routes>
                 {/* New high-conversion landing page is now the homepage */}
                 <Route path="/" element={<AdsPage />} />
