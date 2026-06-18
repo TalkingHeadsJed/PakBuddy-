@@ -1,0 +1,48 @@
+{
+  "summary": "Backend is COMPLETELY DOWN (502 from public URL on every /api endpoint) because MySQL is not running and is not even installed in this preview container. The Pak Buddy backend (FastAPI + aiomysql) connects to mysql+aiomysql://pakbuddy@localhost:3306/pakbuddy but localhost:3306 is unbound and /usr/sbin/mysqld is absent. Uvicorn fails its startup hook (Base.metadata.create_all) and exits, leaving the ingress to return 502. Frontend (/ads) loads cleanly and all visual flows tested pass; the Crew Pricing form correctly POSTs to /api/fleet-inquiry but the response is 502 so the success card never appears (this is a backend infra blocker, not a frontend regression from the recent layout changes).",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "<startup>", "issue": "Backend uvicorn process exits on startup with sqlalchemy.exc.OperationalError (pymysql 2003 Can't connect to MySQL server on 'localhost'). Public URL therefore returns 502 Bad Gateway for every /api request. MySQL is not installed in this container — /usr/sbin/mysqld and /usr/bin/mysql do not exist, port 3306 is not listening, /var/lib/mysql does not exist. Only mongodb is running on 27017.", "priority": "CRITICAL"},
+      {"endpoint": "POST /api/fleet-inquiry", "issue": "Returns 502 from preview URL (backend unreachable). Could not validate happy path, honeypot drop, Pydantic 422 on missing name/email, or rate-limit 429.", "priority": "CRITICAL"},
+      {"endpoint": "GET /api/fleet-inquiry", "issue": "Returns 502 from preview URL. Could not validate ADMIN_TOKEN gating. NOTE: /app/backend/.env has ADMIN_TOKEN=\"\" (empty) — per server.py line 155, when ADMIN_TOKEN is empty the route returns 404 (not 401/403). Main agent should populate ADMIN_TOKEN for production.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/fleet-inquiry", "issue": "Rate limit (_rate_limit) is keyed off X-Forwarded-For first hop. Since all preview traffic enters through a Cloudflare/ingress proxy, multiple legitimate users behind the same egress IP could hit the 5/hour ceiling collectively. Consider per-email throttle or look at the real client IP header chain."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Crew Pricing form submit", "issue": "Submit button fires axios.post('/api/fleet-inquiry') correctly, but receives 502 from ingress. Frontend toast.error catch path fires; crew-success card does not appear. This is purely because the backend is down — frontend code is wired correctly (payload includes website honeypot, name/email guard, success state).", "affected_selectors": ["[data-testid=crew-submit]", "[data-testid=crew-success]"]}
+    ],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_fleet_inquiry.py",
+    "/app/test_reports/pytest/fleet_inquiry_results.xml"
+  ],
+  "action_items": [
+    "CRITICAL infra: provision MySQL (e.g. install mariadb-server in the container, run on :3306, create user 'pakbuddy' / db 'pakbuddy' with password 'pakbuddy_local_dev') OR repoint MYSQL_URL in /app/backend/.env to a reachable managed MySQL host. Without this the entire backend cannot start.",
+    "After MySQL is up, restart backend: sudo supervisorctl restart backend, confirm `ss -ltn | grep 8001` listens, then re-run /app/backend/tests/test_fleet_inquiry.py (all 9 tests are ready and will validate the full feature set).",
+    "Populate ADMIN_TOKEN in /app/backend/.env so the GET /api/fleet-inquiry route returns 401 (current empty-token branch returns 404, which is intentionally obfuscated but makes prod monitoring confusing).",
+    "Consider FLEET_RATE_LIMIT_MAX > 5 if real users will share an egress NAT IP behind Cloudflare; or move the rate-limit key to (ip, email) tuple."
+  ],
+  "critical_code_review_comments": [
+    "server.py line 25: MYSQL_URL = os.environ['MYSQL_URL'] will raise KeyError if env not set — fine, but combined with on_startup metadata.create_all on a missing DB, the app silently 'RUNNING' under supervisor while uvicorn has actually exited. Add a healthcheck/liveness probe at /api/healthz that touches the DB and return 503 fast, so ingress 502s become actionable.",
+    "server.py line 154 _require_admin: when ADMIN_TOKEN is unset the route 404s; document this in code or fail loud at startup if ADMIN_TOKEN is empty.",
+    "AdsPage.jsx is 1635 lines — way past the 700 line guideline. Split CrewPricing, VideoModal, Hero, VsTable, HowItWorks each into their own files under /app/frontend/src/pages/ads/.",
+    "AdsPage.jsx line 1199: 'website' honeypot field is wired correctly. Good.",
+    "AdsPage.jsx CrewPricing handles loading/submitting state and toast.error on failure — error UX is in place.",
+    "Backend exception_handler catches Exception and returns 500 — fine, but the rate-limit HTTPException(429) and validation 422 still propagate before reaching it; good."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_fleet_inquiry.py (new)"
+  ],
+  "success_rate": {"backend": "0% (0/9 — all blocked by 502)", "frontend": "100% (modal open + Escape close + backdrop close + form interactivity all PASS; submission cannot be validated until backend is up)"},
+  "test_credentials": "ADMIN_TOKEN is empty in /app/backend/.env — main agent must set this for the admin GET endpoint to return 401 instead of 404. MySQL creds in .env: pakbuddy / pakbuddy_local_dev @ localhost:3306/pakbuddy (server not running).",
+  "seed_data_creation": "None — all writes blocked by 502. Tests use TEST_ prefix on name/email/company for easy cleanup once backend is restored.",
+  "retest_needed": true,
+  "main_agent_can_self_test": false,
+  "context_for_next_testing_agent": "Pytest file at /app/backend/tests/test_fleet_inquiry.py covers all 7 review-request scenarios (valid POST, honeypot drop, missing name 422, missing email 422, invalid email 422, GET without token, GET with wrong token, rate-limit 429 burst). It hits REACT_APP_BACKEND_URL/api/fleet-inquiry. Run it after MySQL is provisioned: `python -m pytest /app/backend/tests/test_fleet_inquiry.py -v`. The rate-limit test currently issues 8 POSTs which will burn the 5/hour bucket — if you re-run within an hour, the valid/honeypot tests at the top will also 429. Suggest running rate-limit test in isolation or temporarily raising FLEET_RATE_LIMIT_MAX during regression. Frontend Playwright happy-path stops at crew-submit click — once backend returns 200 you should see [data-testid=crew-success] within ~3s and the sonner toast 'Thanks — a real human will reply within one business day.'",
+  "rca of the issue": "Root cause: This preview container ships with mongodb + python but NOT with a MySQL/MariaDB binary. The Pak Buddy backend was designed against MySQL (aiomysql + SQLAlchemy 2.x async). The startup hook (server.py:266 on_startup -> Base.metadata.create_all) connects synchronously; the connection refuses because nothing is listening on :3306. Uvicorn logs 'ERROR: Application startup failed. Exiting.' and the child process dies. Supervisor's status still reports 'RUNNING' for ~80s because supervisord considers the immediate fork OK; but `ss -ltn | grep 8001` shows no listener and the Cloudflare/ingress proxy returns 502 to every /api/* request. Reproduction: `curl -i https://vacuum-efficiency.preview.emergentagent.com/api/` -> 502. Local repro: `curl -i http://localhost:8001/api/` -> connection refused. Fix: install MariaDB (`apt-get install -y mariadb-server && service mariadb start && mysql -e \"CREATE DATABASE pakbuddy; CREATE USER 'pakbuddy'@'localhost' IDENTIFIED BY 'pakbuddy_local_dev'; GRANT ALL ON pakbuddy.* TO 'pakbuddy'@'localhost';\"`) OR point MYSQL_URL to a managed MySQL; then `sudo supervisorctl restart backend` and verify `ss -ltn | grep 8001`."
+}
