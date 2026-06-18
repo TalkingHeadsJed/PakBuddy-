@@ -33,6 +33,6 @@ If `website` is non-empty the API returns 200 (with a fake-looking id) but the r
 - To reset between runs while developing: restart backend (`sudo supervisorctl restart backend`).
 
 ## Preview URL for E2E
-- Frontend / API: `https://vacuum-efficiency.preview.emergentagent.com`
+- Frontend / API: `https://pak-premium-demo.preview.emergentagent.com`
 - All `/api/*` traffic is auto-routed to backend on 8001.
 - Frontend uses relative `/api` (no `REACT_APP_BACKEND_URL` interpolation in code).

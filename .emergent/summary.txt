@@ -1,0 +1,168 @@
+<analysis>**original_problem_statement:** Build a bold, editorial landing page for Pak Buddy (a reusable commercial backpack vacuum bag). Highlight cost savings, maintaining airflow (2-chamber design), and equipment protection. Needs video integration, benefits, testimonials, and strong CTAs. Target audience is commercial cleaning fleet operators. Currently, the user wants to promote the newly built  landing page to become the main homepage (), while preserving the existing homepage as a legacy fallback route (e.g., ).
+
+**PRODUCT REQUIREMENTS:**
+- Bold editorial design (using specific brand colors: blues, greys, slime green).
+- High-conversion layout with videos, cost-comparison breakdowns, and fleet inquiry form.
+- Fully SEO optimized with schema markup.
+- Secure backend for fleet inquiries (MySQL).
+- Static, secure, git-based markdown blog system.
+
+**User's preferred language**: English (INSTRUCT NEXT AGENT: You MUST respond in English only)
+
+**what currently exists?** 
+A functional React SPA with routing. The newly built  page is fully polished, matching the requested mukbuddy.com/ads style with alternating dark/light folds, cutout product images, Vimeo modals, and specific Pak Buddy testimonials. The FastAPI backend utilizes MySQL via SQLAlchemy/aiomysql for fleet inquiries. A custom Node.js static site generator handles the Markdown-based blog. Google Ads tracking is globally installed across the React shell and static blog files.
+
+**Last working item**: 
+    - Last item agent was working: Preparing to swap the routing so that the highly converting  page becomes the main homepage (), and the old homepage is moved to a fallback route (like  or ). 
+    - Status: NOT STARTED (User specifically forked the session to do this safely).
+    - Agent Testing Done: N
+    - Which testing method agent to use? Frontend testing agent to verify navigation, plus screenshot tool to verify rendering of the new  and  routes.
+    - User Testing Done: N
+
+**All Pending/In progress Issue list**:  
+  Issue 1: Setup MariaDB in the preview environment if it restarted
+     - Attempted fixes: MariaDB was manually installed and started in the previous container because the default preview pod lacked MySQL, causing 502 errors on the API. 
+     - Next debug checklist: Check if backend is running. If backend                          RUNNING   pid 42, uptime 0:00:04 shows errors or  returns 502, run . If MariaDB is down, start it: .
+     - Why fix this issue and what will be achieved with the fix? Ensures the FastAPI backend can connect to the database and start successfully.
+     - Status: RESOLVED (in previous fork, but High Risk of recurrence if container restarts)
+     - Is recurring issue? Y
+     - Should Test frontend/backend/both after fix? Backend
+     - Blocked on other issue: None
+
+**In progress Task List**: 
+  Task 1: Promote  to  and demote current  to 
+     - Where to resume: Modify  configuration in  or . Update Nav links, canonical URLs, and the sitemap. 
+     - What will be achieved with this? Fulfills the user's explicit request to make the new ads layout the main website while keeping the old version accessible.
+     - Status: NOT STARTED
+     - Should Test frontend/backend/both after fix? Frontend
+     - Blocked on something: User preference on the exact legacy path (e.g., , ) and whether it should be in the footer or hidden. The user was prompted to answer this in their first message of this fork.
+
+**Upcoming and Future Tasks**
+  Upcoming Tasks:
+  - Task 1: Reconcile Header / AdsNav components (P1). Currently,  has its own nav. Ensure the new homepage has a unified, correct navigation structure.
+  - Task 2: Wire  on the fleet inquiry  state (P1). Requires the user to provide the conversion label.
+  - Task 3: Pre-select Bag Tax tier via  URL parameter (P2). Helps with Google Ads keyword targeting.
+  
+  Future Tasks:
+  - Task 4: Refactor  (P2). It is currently over 1600 lines long and should be broken down into modular components (e.g., ).
+  - Task 5: Mobile UI sweep across all folds of the new homepage (P2).
+
+**Completed work in this session**
+- Rebuilt  hero section (full-bleed split-screen, transparent bag cutout, Vimeo modal integration) (DONE)
+- Rebuilt 2nd fold (Science of Increased Suction) and 3rd fold (Angelica comparison image on white background) (DONE)
+- Integrated main-site rich benefits cards and Pak Buddy testimonials into the  page (DONE)
+- Adjusted site rhythm with alternating light/dark backgrounds (Bag Tax calculator and FAQ moved to cream background) (DONE)
+- Installed Google Ads tag () in both SPA  and  templates (DONE)
+- Verified backend functionality () with 9/9 passing pytest suite (DONE)
+
+**Earlier issues found/mentioned but not fixed**
+- None.
+
+**Known issue recurrence from previous fork**
+  - Issue recurrence in previous fork: MySQL missing/stopped in preview environment causing backend 502 crashes.
+  - Recurrence count: 1
+  - Status: RESOLVED (but warning left for next agent)
+  Note: Always verify  is accepting connections if the backend fails to boot.
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+React, React Router v7, Tailwind CSS, FastAPI, MySQL (SQLAlchemy/aiomysql), Custom Node.js Static Site Generation (marked, gray-matter), Google Ads gtag tracking.
+
+**key DB schema**
+  - : {id, name, email, company, crews, message, ip, created_at}
+
+**changes in tech stack**
+  - MariaDB server was manually installed via apt 2.6.1 (arm64)
+Usage: apt-get [options] command
+       apt-get [options] install|remove pkg1 [pkg2 ...]
+       apt-get [options] source pkg1 [pkg2 ...]
+
+apt-get is a command line interface for retrieval of packages
+and information about them from authenticated sources and
+for installation, upgrade and removal of packages together
+with their dependencies.
+
+Most used commands:
+  update - Retrieve new lists of packages
+  upgrade - Perform an upgrade
+  install - Install new packages (pkg is libc6 not libc6.deb)
+  reinstall - Reinstall packages (pkg is libc6 not libc6.deb)
+  remove - Remove packages
+  purge - Remove packages and config files
+  autoremove - Remove automatically all unused packages
+  dist-upgrade - Distribution upgrade, see apt-get(8)
+  dselect-upgrade - Follow dselect selections
+  build-dep - Configure build-dependencies for source packages
+  satisfy - Satisfy dependency strings
+  clean - Erase downloaded archive files
+  autoclean - Erase old downloaded archive files
+  check - Verify that there are no broken dependencies
+  source - Download source archives
+  download - Download the binary package into the current directory
+  changelog - Download and display the changelog for the given package
+
+See apt-get(8) for more information about the available commands.
+Configuration options and syntax is detailed in apt.conf(5).
+Information about how to configure sources can be found in sources.list(5).
+Package and version choices can be expressed via apt_preferences(5).
+Security details are available in apt-secure(8).
+                                        This APT has Super Cow Powers. on the container to support the backend tests since the pod did not have a managed MySQL instance bound.
+
+**All files of reference** 
+-  (Contains the new layout to be promoted to )
+-  (Contains routing logic and the old homepage layout)
+-  &  (Where Google Ads tracking is embedded)
+-  (Updated with database credentials and API contracts)
+
+**Areas that need refactoring**: 
+-  is 1635 lines long. It should be refactored into smaller components (e.g., , , , ) inside a  directory for better maintainability.
+
+**key api endpoints**
+-  (Handles form submissions)
+-  (Admin gated)
+
+**Critical Info for New Agent** 
+- **The primary reason for this fork is to swap routes.** The user wants  to become the main  page, and the current  to be moved to a backup route (like  or ). Await the user's specific instruction on the path name, then execute the swap.
+- The Google Ads tag has been implemented in both the React HTML shell and the static Blog builder. If you run yarn run v1.22.22
+info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command., it correctly injects the script into the static markdown pages.
+- MySQL must be running. If the backend fails to start, verify MariaDB is running locally on port 3306.
+- The project strictly uses relative paths () for endpoints to support the VPS deployment on pair.com. Do NOT hardcode preview URLs in frontend fetch/axios calls.
+
+**documents and test reports created in this job** 
+  - /app/test_reports/iteration_1.json
+  - /app/memory/PRD.md
+  - /app/memory/test_credentials.md
+
+**Last 10 User Messages and any pending HUMAN messages** 
+ - User: We are going to switch the /ads webpage to be the main page. but I want to keep the old site just in case we want to revert to it. Thus the fork. (NOT STARTED - Primary goal for the new agent).
+ - User: Ok now is the complex part. I want to FORK here (COMPLETED).
+ - User: Change to the 2nd fold. I think the main centered headline is: The Science of Increased Suction... (COMPLETED).
+ - User: Run yarn run v1.22.22 info Visit https://yarnpkg.com/en/docs/cli/run for documentation about this command. before next prod deploy... Run testing_agent_v3_fork on the fleet inquiry form... (COMPLETED).
+ - User: Google Analytics snippet provided and applied. (COMPLETED).
+ - User: make this fold a white background please. (COMPLETED).
+ - User: We need to use the testimonial for Pak Buddy NOT the ones from Muk Buddy. (COMPLETED).
+ - User: now ad this fold that is in the main site to this landing page... [benefits fold] (COMPLETED).
+ - User: We forgot to add something to one of the sections that talks about how the pak buddy increases suction... (COMPLETED).
+ - User: many of these folds are too big. I also feel like some folds should have a white backgroud... (COMPLETED).
+
+**Project Health Check:**
+- Broken: None (assuming MariaDB stays running).
+- Mocked: None.
+
+**3rd Party Integrations** 
+- Google Ads () — User API Key/ID embedded directly in HTML.
+- Vimeo embeds (iframes).
+
+**Testing status**
+  - Testing agent used after significant changes: YES (Verified backend form submission logic didn't break during layout changes).
+  - Troubleshoot agent used after agent stuck in loop: NO
+  - Test files created:  (9/9 passing)
+  - Known regressions: None.
+
+**Credentials to test flow:**
+Available in . Admin token for  is set.
+
+**What agent forgot to execute**
+Nothing was forgotten. The previous agent stopped exactly where the user requested the fork to prepare for the massive route-swap task.</analysis>

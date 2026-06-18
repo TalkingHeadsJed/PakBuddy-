@@ -9,7 +9,7 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://vacuum-efficiency.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://pak-premium-demo.preview.emergentagent.com").rstrip("/")
 FLEET_URL = f"{BASE_URL}/api/fleet-inquiry"
 
 
