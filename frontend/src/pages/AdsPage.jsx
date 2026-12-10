@@ -23,9 +23,9 @@ import {
     AccordionTrigger,
 } from "@/components/ui/accordion";
 import { toast, Toaster } from "sonner";
+import { checkoutUrl } from "@/lib/attribution";
 
 /* ---------- Brand constants ---------- */
-const STORE_URL = "https://thefloorlord.com/product/pak-buddy/";
 const API = "/api";
 const PRICE_PER_UNIT = 99; // ⬅ Update when final retail price is set
 const ANNUAL_BAG_COST_PER_VAC = 1000;
@@ -95,7 +95,7 @@ const fmtMoney = (n) =>
 
 const CTAPrimary = ({ children = "Order Pak Buddy", testId, qty = 1 }) => (
     <a
-        href={STORE_URL}
+        href={checkoutUrl(qty)}
         target="_blank"
         rel="noopener noreferrer"
         className="pb-btn"
@@ -358,7 +358,7 @@ const Hero = () => {
                                 </a>
                                 <div className="flex items-center gap-4">
                                     <a
-                                        href={STORE_URL}
+                                        href={checkoutUrl()}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="flex-1 inline-flex items-center justify-center bg-transparent border-2 border-[var(--pb-ink)] text-[var(--pb-ink)] px-4 py-3 font-block tracking-wide uppercase text-xs sm:text-sm hover:bg-[var(--pb-ink)] hover:text-[var(--pb-cream)] transition"
@@ -430,7 +430,7 @@ const Hero = () => {
                         </span>
                     </button>
                     <a
-                        href={STORE_URL}
+                        href={checkoutUrl()}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="hidden sm:flex w-11 h-11 items-center justify-center bg-[var(--pb-blue-bright)] text-[var(--pb-ink)] rounded-full hover:bg-white transition shadow-[0_10px_30px_rgba(0,0,0,0.4)]"

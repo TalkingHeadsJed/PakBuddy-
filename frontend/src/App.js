@@ -25,8 +25,8 @@ import {
 } from "@/components/ui/accordion";
 import { toast, Toaster } from "sonner";
 import BlogStrip from "@/components/sections/BlogStrip";
+import { checkoutUrl } from "@/lib/attribution";
 
-const STORE_URL = "https://thefloorlord.com/product/pak-buddy/";
 const VIMEO_ID = "1187115103";
 const VIMEO_HASH = "5f13bd3cbe";
 const TWO_CHAMBER_VIDEO = "/images/2chamber.webm";
@@ -93,7 +93,7 @@ const CTAButton = ({
     children = "Get Pak Buddy",
     variant = "primary",
     testId,
-    href = STORE_URL,
+    href = checkoutUrl(),
     onClick,
 }) => {
     if (variant === "ghost") {
@@ -269,7 +269,7 @@ const StickyMobileCTA = () => {
             data-testid="sticky-mobile-cta"
         >
             <a
-                href={STORE_URL}
+                href={checkoutUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center justify-center gap-3 w-full bg-[var(--pb-blue)] text-[var(--pb-ink)] font-block uppercase tracking-wider py-4 text-sm border-2 border-[var(--pb-ink)] shadow-[4px_4px_0_0_var(--pb-blue-bright)]"

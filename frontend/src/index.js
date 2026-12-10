@@ -4,6 +4,10 @@ import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 import "@/index.css";
 import App from "@/App";
 import AdsPage from "@/pages/AdsPage";
+import { captureAttribution } from "@/lib/attribution";
+
+// Save ad click IDs / UTM tags before the first render so every store link carries them.
+captureAttribution();
 
 // Fire a Meta Pixel PageView on every client-side route change.
 // The initial PageView is already sent by the base pixel code in index.html,
