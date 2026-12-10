@@ -26,7 +26,7 @@ import {
 import { toast, Toaster } from "sonner";
 import BlogStrip from "@/components/sections/BlogStrip";
 
-const STORE_URL = "https://thefloorlord.com/product/pak-buddy/";
+const STORE_URL = "https://thefloorlord.com/checkout/?add-to-cart=6551&quantity=1";
 const VIMEO_ID = "1187115103";
 const VIMEO_HASH = "5f13bd3cbe";
 const TWO_CHAMBER_VIDEO = "/images/2chamber.webm";

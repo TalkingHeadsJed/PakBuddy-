@@ -30,7 +30,7 @@ const BLOG_OUT = path.join(PUBLIC_DIR, "blog");
 
 const SITE_URL = "https://pakbuddystore.com";
 const SITE_NAME = "Pak Buddy";
-const ORDER_URL = "https://thefloorlord.com/product/pak-buddy/";
+const ORDER_URL = "https://thefloorlord.com/checkout/?add-to-cart=6551&quantity=1";
 
 /* ──────────────────────────── helpers ──────────────────────────── */
 
@@ -142,6 +142,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage.startsWith("http")
 <!-- Google Ads init + Meta Pixel base — externalized to a same-origin file
      so they satisfy a strict CSP (script-src 'self', no 'unsafe-inline'). -->
 <script src="/js/analytics.js"></script>
+<script src="/js/attribution.js"></script>
 <noscript><img height="1" width="1" style="display:none"
 src="https://www.facebook.com/tr?id=1536485121326286&ev=PageView&noscript=1"
 /></noscript>

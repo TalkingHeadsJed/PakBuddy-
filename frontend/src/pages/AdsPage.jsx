@@ -25,7 +25,7 @@ import {
 import { toast, Toaster } from "sonner";
 
 /* ---------- Brand constants ---------- */
-const STORE_URL = "https://thefloorlord.com/product/pak-buddy/";
+const STORE_URL = "https://thefloorlord.com/checkout/?add-to-cart=6551&quantity=1";
 const API = "/api";
 const PRICE_PER_UNIT = 99; // ⬅ Update when final retail price is set
 const ANNUAL_BAG_COST_PER_VAC = 1000;

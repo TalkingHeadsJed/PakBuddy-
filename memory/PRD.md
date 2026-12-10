@@ -84,3 +84,9 @@ Landing page for Pak Buddy, a reusable vacuum bag for commercial backpack vacuum
 - P1: A/B vs current /ads hero copy (STOP vs Stop paying the bag tax).
 - P2: Connect Play Video CTA click to analytics event.
 - P2: Apply same fold-spacing tightening to the main / landing page if user wants parity.
+
+## 2026-12-10 — Ad attribution pass-through to Floor Lord checkout
+- New same-origin `frontend/public/js/attribution.js` (CSP-safe, loaded after analytics.js in index.html + blog template).
+- Saves gclid/gbraid/wbraid/fbclid/msclkid/ttclid/utm_*/gad_source/gad_campaignid to localStorage `pb_attribution_v1` with `_ts`, 90-day expiry, new values overwrite.
+- All Buy/Order CTAs now go to `https://thefloorlord.com/checkout/?add-to-cart=6551&quantity=N` (N from data-qty, e.g. calculator vacs) plus saved params; any other thefloorlord.com link also gets params.
+- Verified in browser: params persist across navigation, SPA + blog CTAs decorated, checkout opened with product 6551 qty 8. `yarn build:blog` re-run; build has zero inline scripts.
